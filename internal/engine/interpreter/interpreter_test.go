@@ -273,7 +273,7 @@ func TestInterpreter_NonTrappingFloatToIntConversion(t *testing.T) {
 					if len(tc.expected32bit) > 0 {
 						require.Equal(t, tc.expected32bit[i], int32(uint32(ce.popValue())))
 					} else {
-						require.Equal(t, tc.expected64bit[i], int64((ce.popValue())))
+						require.Equal(t, tc.expected64bit[i], int64(ce.popValue()))
 					}
 				})
 			}

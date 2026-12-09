@@ -1796,7 +1796,7 @@ func encodeCBZCBNZ(rt uint32, nz bool, imm19 uint32, _64bit bool) (ret uint32) {
 func encodeMoveWideImmediate(opc uint32, rd uint32, imm uint64, shift, _64bit uint32) (ret uint32) {
 	ret = rd
 	ret |= uint32(imm&0xffff) << 5
-	ret |= (shift) << 21
+	ret |= shift << 21
 	ret |= 0b100101 << 23
 	ret |= opc << 29
 	ret |= _64bit << 31

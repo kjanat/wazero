@@ -1,41 +1,19 @@
-# This job cleans up the unnecessary caches created on PRs.
-# https://docs.github.com/en/actions/using-workflows/caching-dependencies-to-speed-up-workflows#force-deleting-cache-entries
-name: cleanup caches by a branch
+name: Cleanup PR caches
 on:
-  # Only runs on the PRs are closed, regardless of it is merged or not.
-  # https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#running-your-pull_request-workflow-when-a-pull-request-merges
   pull_request:
-    types:
-      - closed
+    types: [closed]
+
+permissions: {}
 
 jobs:
   cleanup:
-    runs-on: ubuntu-latest
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-26.04
     permissions:
       actions: write
-      contents: read
     steps:
-      - name: Check out code
-        uses: actions/checkout@v7
-
-      - name: Cleanup
-        run: |
-          gh extension install actions/gh-actions-cache
-
-          REPO="$GITHUB_REPOSITORY"
-          BRANCH="refs/pull/$PR_NUMBER/merge"
-
-          echo "Fetching list of cache key"
-          cacheKeysForPR=$(gh actions-cache list -R "$REPO" -B "$BRANCH" | cut -f 1)
-
-          ## Setting this to not fail the workflow while deleting cache keys.
-          set +e
-          echo "Deleting caches..."
-          for cacheKey in $cacheKeysForPR
-          do
-              gh actions-cache delete "$cacheKey" -R "$REPO" -B "$BRANCH" --confirm
-          done
-          echo "Done"
+      - name: Delete merge-ref caches
         env:
+          GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh cache delete --all --ref "refs/pull/${PR_NUMBER}/merge" --succeed-on-no-caches --repo "${GITHUB_REPOSITORY}"

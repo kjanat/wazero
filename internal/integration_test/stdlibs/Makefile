@@ -120,10 +120,8 @@ all: build.zig build.tinygo build.gowasip1
 .PHONY: build.zig
 build.zig:
 	# --test-no-exec allows building of the test Wasm binary without executing command.
-	# We use find because the test.wasm will be something like ./zig-cache/o/dd6df1361b2134adc5eee9d027495436/test.wasm
-	@mkdir -p $(zig_bin)
-	@cd $(zigroot) && zig test --test-no-exec -target wasm32-wasi --zig-lib-dir $(zigroot)/lib $(zigroot)/lib/std/std.zig
-	@cp $$(find $(zigroot) -name test.wasm) $(zig_bin)/test.wasm
+	@mkdir -p "$(zig_bin)"
+	@cd "$(zigroot)" && zig test --test-no-exec -target wasm32-wasi --zig-lib-dir "$(zigroot)/lib" -femit-bin="$(zig_bin)/test.wasm" "$(zigroot)/lib/std/std.zig"
 	# The generated test binary is large and produces skewed results in favor of the optimized compiler.
 	# We also generate a stripped, optimized binary with wasm-opt.
 	@wasm-opt $(zig_bin)/test.wasm -O --strip-dwarf -o $(zig_bin)/test-opt.wasm

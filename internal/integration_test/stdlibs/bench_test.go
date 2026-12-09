@@ -70,10 +70,13 @@ var (
 			sysroot := filepath.VolumeName(testdir) + string(os.PathSeparator)
 			normalizedTestdir := normalizeOsPath(testdir)
 
+			fs := wazero.NewFSConfig().WithDirMount(sysroot, "/")
+			if runtime.GOOS == "windows" {
+				// GOROOT and the runner's temp directory can live on different drives.
+				fs = fs.WithDirMount(os.TempDir(), "/tmp")
+			}
 			c, stdout, stderr = defaultModuleConfig()
-			c = c.WithFSConfig(
-				wazero.NewFSConfig().
-					WithDirMount(sysroot, "/")).
+			c = c.WithFSConfig(fs).
 				WithEnv("PWD", normalizedTestdir).
 				WithEnv("GOWASIRUNTIME", "wazero")
 

@@ -712,7 +712,7 @@ func (i *instruction) encode(c backend.Compiler) (needsLabelResolution bool) {
 			encodeRegMem(c, legacyPrefixesNone, opcode, opcodeNum, dst, a, rex)
 		case operandKindLabel:
 			rex.encode(c, regRexBit(byte(dst)), 0)
-			c.EmitByte(byte((opcode) & 0xff))
+			c.EmitByte(byte(opcode & 0xff))
 
 			// Indicate "LEAQ [RIP + 32bit displacement].
 			// https://wiki.osdev.org/X86-64_Instruction_Encoding#32.2F64-bit_addressing

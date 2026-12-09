@@ -14,6 +14,16 @@
   "internalChecksAsSuccess": false,
   "git-submodules": { "enabled": true },
   "gomod": { "postUpdateOptions": ["gomodTidyAll"] },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^mise\\.toml$/"],
+      "matchStrings": [
+        "(?:^|\\r?\\n)\\s*[\\w-]+\\s*=\\s*(?:\\{\\s*version\\s*=\\s*)?\"(?<currentValue>[^\"]+)\"[^\\r\\n]*?# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)"
+      ],
+      "extractVersionTemplate": "^(?:v|version_)?(?<version>.+)$"
+    }
+  ],
   "packageRules": [
     {
       "description": "Batch Go module dependencies separately from compilers and CI tools",
@@ -41,9 +51,21 @@
       "automerge": true
     },
     {
+      "description": "Keep GitHub-owned actions and mise-action on rolling release tags",
+      "matchManagers": ["github-actions"],
+      "matchPackageNames": ["/^actions\\//", "kjanat/mise-action"],
+      "pinDigests": false
+    },
+    {
+      "description": "Keep mise-action on the v6 channel",
+      "matchManagers": ["github-actions"],
+      "matchPackageNames": ["kjanat/mise-action"],
+      "enabled": false
+    },
+    {
       "description": "Batch Go patch toolchain updates across module directives and CI",
-      "matchPackageNames": ["go", "actions/go-versions"],
-      "matchDatasources": ["golang-version", "github-releases"],
+      "matchPackageNames": ["go", "golang/go", "actions/go-versions"],
+      "matchDatasources": ["golang-version", "github-releases", "github-tags"],
       "matchUpdateTypes": ["patch"],
       "groupName": "Go toolchain patches",
       "automerge": true
@@ -55,8 +77,8 @@
       "automerge": false
     },
     {
-      "matchPackageNames": ["go", "actions/go-versions", "actions/python-versions"],
-      "matchDatasources": ["golang-version", "github-releases"],
+      "matchPackageNames": ["go", "golang/go", "actions/go-versions", "actions/python-versions", "python/cpython"],
+      "matchDatasources": ["golang-version", "github-releases", "github-tags"],
       "matchUpdateTypes": ["minor"],
       "dependencyDashboardApproval": true,
       "automerge": false
