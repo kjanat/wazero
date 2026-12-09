@@ -41,6 +41,7 @@ jobs:
 
       - run: actionlint check
           -v --hyperlinks=always -o github -o pretty
+          --dependency-findings=full
           --ignore script-interpolation
         env: { GITHUB_TOKEN: "${{ github.token }}" }
 
