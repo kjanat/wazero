@@ -32,17 +32,13 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
+        with: { persist-credentials: false }
 
       - uses: kjanat/mise-action@v6
-        with:
-          install_args: go python node wabt wasm-tools golangci-lint gofumpt gosimports asmfmt kfmt
+        with: { install_args: "go python node wabt wasm-tools golangci-lint gofumpt gosimports asmfmt kfmt" }
 
       - run: actionlint
-
       - run: make build.spectest
-
       - run: make check
 
   test:
@@ -52,21 +48,15 @@ jobs:
       fail-fast: false # don't fail fast as sometimes failures are arch/OS specific
       matrix:
         platform:
-          - os: ubuntu-26.04
-            arch: amd64
-          - os: windows-2025
-            arch: amd64
-          - os: macos-26
-            arch: arm64
-
+          - &ubuntu { os: ubuntu-26.04, arch: amd64 }
+          - &macos { os: macos-26, arch: arm64 }
+          - { os: windows-2025, arch: amd64 }
     steps:
       - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
+        with: { persist-credentials: false }
 
       - uses: kjanat/mise-action@v6
-        with:
-          install_args: go
+        with: { install_args: go }
 
       - name: Find Go cache paths
         id: go-cache
@@ -113,22 +103,18 @@ jobs:
       fail-fast: false # don't fail fast as sometimes failures are arch/OS specific
       matrix:
         platform:
-          - os: ubuntu-26.04
-            arch: amd64
+          - *ubuntu
           - os: ubuntu-26.04
             arch: amd64
             no_prot_exec: true
-          - os: ubuntu-26.04-arm
-            arch: arm64
+          - { os: ubuntu-26.04-arm, arch: arm64 }
 
     steps:
       - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
+        with: { persist-credentials: false }
 
       - uses: kjanat/mise-action@v6
-        with:
-          install_args: go
+        with: { install_args: go }
 
       - name: Build test binaries
         run: |
@@ -168,14 +154,15 @@ jobs:
 
       - name: Run built test binaries
         # This runs all tests compiled above in sequence. Note: This mounts /tmp to allow t.TempDir() in tests.
-        env:
-          NO_PROT_EXEC: ${{ matrix.platform.no_prot_exec }}
+        env: { NO_PROT_EXEC: "${{ matrix.platform.no_prot_exec }}" }
         run: |
           seccomp=()
-          if [ "$NO_PROT_EXEC" = true ]; then
-            seccomp=(--security-opt "seccomp=$PWD/no-prot-exec.json")
-          fi
-          find _tests -name "*.test" -print0 | xargs -0 -t -Itestbin docker run --platform linux/${{ matrix.platform.arch }} -v "$PWD/testbin:/test" -v "$PWD/wazerocli:/wazero" -e WAZEROCLI=/wazero --tmpfs /tmp "${seccomp[@]}" --rm -t wazero:test
+          if [ "$NO_PROT_EXEC" = true ]; then seccomp=(--security-opt "seccomp=$PWD/no-prot-exec.json"); fi
+          find _tests -name "*.test" -print0 | xargs -0 -t -Itestbin \
+            docker run --platform "linux/${{ matrix.platform.arch }}" \
+              -v "$PWD/testbin:/test" -v "$PWD/wazerocli:/wazero" \
+              -e WAZEROCLI=/wazero \
+              --tmpfs /tmp "${seccomp[@]}" --rm -t wazero:test
 
   test_bsd:
     name: amd64, ${{ matrix.os.name }}
@@ -184,21 +171,15 @@ jobs:
       fail-fast: false # don't fail fast as sometimes failures are OS specific
       matrix:
         os:
-          - name: freebsd
-            version: "14.3"
-          - name: openbsd
-            version: "7.8"
-          - name: netbsd
-            version: "10.1"
-
+          - { name: freebsd, version: "14.3" }
+          - { name: openbsd, version: "7.8" }
+          - { name: netbsd, version: "10.1" }
     steps:
       - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
+        with: { persist-credentials: false }
 
       - uses: kjanat/mise-action@v6
-        with:
-          install_args: go
+        with: { install_args: go }
 
       - name: Build test binaries
         run: |
@@ -209,8 +190,7 @@ jobs:
           go test "${pkg}" -c -o "_tests/${basepath}.test"
           done
           go build -o wazerocli ./cmd/wazero
-        env:
-          GOOS: ${{ matrix.os.name }}
+        env: { GOOS: "${{ matrix.os.name }}" }
 
       - name: Start VM
         uses: cross-platform-actions/action@v1.8.0
@@ -222,8 +202,7 @@ jobs:
 
       - name: Run built test binaries
         shell: cpa.sh {0} --sync-files runner-to-vm --environment-variables WAZEROCLI
-        env:
-          WAZEROCLI: ./wazerocli
+        env: { WAZEROCLI: ./wazerocli }
         # This runs all tests compiled above in sequence.
         run: find _tests -name "*.test" | xargs -t -Itestbin nice testbin -test.short -test.v
 
@@ -234,21 +213,15 @@ jobs:
       fail-fast: false # don't fail fast as sometimes failures are OS specific
       matrix:
         os:
-          - name: dragonfly
-            version: "6.4.2"
-          - name: illumos
-            version: "r151054"
-          - name: solaris
-            version: "11.4"
-
+          - { name: dragonfly, version: "6.4.2" }
+          - { name: illumos, version: "r151054" }
+          - { name: solaris, version: "11.4" }
     steps:
       - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
+        with: { persist-credentials: false }
 
       - uses: kjanat/mise-action@v6
-        with:
-          install_args: go
+        with: { install_args: go }
 
       - name: Build test binaries
         run: |
@@ -294,17 +267,11 @@ jobs:
     strategy:
       fail-fast: false # don't fail fast as sometimes failures are arch/OS specific
       matrix:
-        platform:
-          - os: ubuntu-26.04
-            arch: amd64
-          - os: macos-26
-            arch: arm64
-
+        platform: [*ubuntu, *macos]
     steps:
       - uses: actions/checkout@v7
       - uses: kjanat/mise-action@v6
-        with:
-          install_args: go rust cargo-fuzz
+        with: { install_args: "go rust cargo-fuzz" }
 
       - uses: actions/cache@v6
         with:
@@ -318,8 +285,5 @@ jobs:
 
       # Run fuzzing only for a minute, not a full-length intensive one, but 60 seconds seems enough to find minor "front-end"
       # bugs which might exist in binary parser, validation, or instantiation phase while not pressuring CI jobs.
-      - run: make fuzz fuzz_timeout_seconds=60
-        if: github.event_name != 'push'
       # Run a bit longer on master branch push!
-      - run: make fuzz fuzz_timeout_seconds=180
-        if: ${{ github.event_name  == 'push' }}
+      - run: make fuzz "fuzz_timeout_seconds=${{ case(github.event_name  == 'push', 180, 60) }}"
