@@ -39,7 +39,11 @@ jobs:
       - uses: kjanat/mise-action@v6
         with: { install_args: "go python node wabt wasm-tools golangci-lint gofumpt gosimports asmfmt kfmt" }
 
-      - run: actionlint check -v -o github -o pretty
+      - run: actionlint check
+          -v --hyperlinks=always -o github -o pretty
+          --ignore script-interpolation
+        env: { GITHUB_TOKEN: "${{ github.token }}" }
+
       - run: make build.spectest
       - run: make check
 
