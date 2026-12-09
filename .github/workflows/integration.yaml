@@ -41,7 +41,7 @@ jobs:
       - uses: actions/cache@v6
         id: binary-cache
         with:
-          key: zig-stdlib-${{ hashFiles('mise.toml', 'internal/integration_test/stdlibs/Makefile') }}
+          key: zig-stdlib-${{ hashFiles('mise.toml', 'internal/integration_test/stdlibs/Makefile', 'internal/integration_test/stdlibs/build.zig.zon') }}
           path: ${{ env.STDLIB_TESTS }}/testdata/zig
 
       - uses: kjanat/mise-action@v6
@@ -49,18 +49,11 @@ jobs:
         with:
           install_args: binaryen
 
-      - name: Read Zig stdlib version
-        id: zig-config
-        if: steps.binary-cache.outputs.cache-hit != 'true'
-        run: |
-          version="$(mise config get --file mise.toml tools.zig-stdlib)"
-          printf 'version=%s\n' "${version}" >> "$GITHUB_OUTPUT"
-
       - uses: kjanat/setup-zig@v3
         id: zig
         if: steps.binary-cache.outputs.cache-hit != 'true'
         with:
-          version: ${{ steps.zig-config.outputs.version }}
+          manifest-path: ${{ env.STDLIB_TESTS }}/build.zig.zon
           use-cache: false
 
       - name: Checkout Zig stdlib test sources

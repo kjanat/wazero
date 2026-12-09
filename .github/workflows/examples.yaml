@@ -41,15 +41,9 @@ jobs:
         with:
           install_args: go node python tinygo rust
 
-      - name: Read Zig version
-        id: zig-config
-        run: |
-          version="$(mise config get --file mise.toml tools.zig)"
-          printf 'version=%s\n' "${version}" >> "$GITHUB_OUTPUT"
-
       - uses: kjanat/setup-zig@v3
         with:
-          version: ${{ steps.zig-config.outputs.version }}
+          manifest-path: examples/allocation/zig/testdata/build.zig.zon
 
       - name: Build TinyGo examples
         run: make build.examples.tinygo

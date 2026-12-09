@@ -10,9 +10,10 @@ CI reads the Go toolchain from [`go.mod`](go.mod) and the other tools from
 fixture builds on Linux, run `mise install` first, then
 `mise exec -- make build.spectest check`.
 
-The Zig stdlib fixture still uses Zig 0.11, with its source tree, and the example
-builds use the newer `zig` entry. CI checks out the matching stdlib source
-tag because the compiler archive omits some test cases and fixtures.
+Use the Zig versions in the [example fixture manifest](examples/allocation/zig/testdata/build.zig.zon)
+and the [stdlib test manifest](internal/integration_test/stdlibs/build.zig.zon).
+CI reads both through setup-zig and checks out the matching stdlib sources
+because the compiler archive omits some test cases and fixtures.
 
 ## Coding Style
 

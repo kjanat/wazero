@@ -14,8 +14,6 @@ rust          = { version = "1.100.1", profile = "minimal", targets = ["wasm32-u
 tinygo        = "0.45.0"
 wabt          = { version = "1.0.42", version_prefix = "", strip_components = 1, bin_path = "bin" } # renovate: datasource=github-releases depName=WebAssembly/wabt
 wasm-tools    = "1.264.0"
-zig           = "0.13.0"
-zig-stdlib    = "0.11.0"
 
 [tool_alias]  # tombi: format.rules.table-keys-order = "ascending"
 actionlint-kjanat = "github:kjanat/actionlint"
@@ -25,8 +23,7 @@ cargo-fuzz = "cargo:cargo-fuzz"
 gosimports = "go:github.com/rinchsan/gosimports/cmd/gosimports"
 kfmt       = "npm:@kjanat/fmt"
 wabt       = "github:WebAssembly/wabt"
-zig-stdlib = "core:zig"
 
 [settings]  # tombi: format.rules.table-keys-order = "ascending"
 experimental                        = true
-idiomatic_version_file_enable_tools = ["go"]
+idiomatic_version_file_enable_tools = ["go", "zig"]
