@@ -193,12 +193,9 @@ jobs:
           persist-credentials: false
 
       - uses: kjanat/mise-action@v6
+        id: mise
         with:
           install_args: go
-
-      - name: Read Go toolchain version
-        id: go
-        run: echo "version=$(go env GOVERSION)" >> "$GITHUB_OUTPUT"
 
       - name: Cache Go test binaries
         id: cache-go-test-binaries
@@ -207,7 +204,7 @@ jobs:
           path:
             ${{ env.STDLIB_TESTS }}/testdata/go
           # Use precise Go version from the active toolchain as patch version differences can affect tests.
-          key: go-wasip1-binaries-${{ matrix.os.version }}-${{ steps.go.outputs.version }}-${{ matrix.os.arch }}-${{ hashFiles(format('{0}/Makefile', env.STDLIB_TESTS)) }}
+          key: go-wasip1-binaries-${{ matrix.os.version }}-go${{ steps.mise.outputs.go }}-${{ matrix.os.arch }}-${{ hashFiles(format('{0}/Makefile', env.STDLIB_TESTS)) }}
 
       - if: ${{ steps.cache-go-test-binaries.outputs.cache-hit != 'true' }}
         name: Build Test Binaries
