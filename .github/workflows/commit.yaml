@@ -37,7 +37,7 @@ jobs:
 
       - uses: kjanat/mise-action@v6
         with:
-          install_args: go python node wabt wasm-tools golangci-lint gofumpt gosimports asmfmt kfmt actionlint-kjanat
+          install_args: go python node wabt wasm-tools golangci-lint gofumpt gosimports asmfmt kfmt
 
       - run: actionlint
 
