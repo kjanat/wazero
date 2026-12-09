@@ -286,4 +286,4 @@ jobs:
       # Run fuzzing only for a minute, not a full-length intensive one, but 60 seconds seems enough to find minor "front-end"
       # bugs which might exist in binary parser, validation, or instantiation phase while not pressuring CI jobs.
       # Run a bit longer on master branch push!
-      - run: make fuzz "fuzz_timeout_seconds=${{ case(github.event_name  == 'push', 180, 60) }}"
+      - run: make fuzz "fuzz_timeout_seconds=${{ case(github.event_name == 'push', 180, 60) }}"
