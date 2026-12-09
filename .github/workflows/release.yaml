@@ -77,16 +77,11 @@ jobs:
           path: dist/
 
       - name: Test release archive
-        shell: pwsh
+        env:
+          TAR: ${{ runner.os == 'Windows' && 'C:/Windows/System32/tar.exe' || 'tar' }}
         run: |
-          $archives = @(Get-ChildItem -File "dist/wazero_*_${env:TARGET}.*")
-          if ($archives.Count -ne 1) { throw "Expected one archive for $env:TARGET, found $($archives.Count)" }
-          $PSNativeCommandUseErrorActionPreference = $true
-          $tar = $IsWindows ? "$env:SystemRoot\System32\tar.exe" : 'tar'
-          & $tar -xf $archives[0].FullName
-          $exe = $IsWindows ? './wazero.exe' : './wazero'
-          $actual = & $exe version
-          if ($actual -cne $env:VERSION) { throw "Expected $env:VERSION, got $actual" }
+          "${TAR}" -xf dist/wazero_*_"${TARGET}".*
+          ./wazero version | grep -Fx -- "${VERSION}"
 
   # Triggers only on the tag creation.
   release:
