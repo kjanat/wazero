@@ -32,7 +32,6 @@ jobs:
   build_zig_test_binary:
     name: Build Zig test binary
     runs-on: ubuntu-26.04
-
     steps:
       - uses: actions/checkout@v7
         with: { persist-credentials: false }
@@ -80,19 +79,19 @@ jobs:
     strategy:
       fail-fast: false # don't fail fast as sometimes failures are arch/OS specific
       matrix:
-        # version is too verbose to be present in the name, so we use the name instead.
-        # Note that it'd be better to use runner.os in the name, but the runner context is not available in the name field.
         os:
-          - version: ubuntu-26.04
+          - &ubuntu
+            version: ubuntu-26.04
             name: Ubuntu
             arch: amd64
-          - version: macos-26
+          - &macos
+            version: macos-26
             name: macOS
             arch: arm64
-          - version: windows-2025
+          - &win
+            version: windows-2025
             name: Windows
             arch: amd64
-
     steps:
       - name: Checkout wazero
         uses: actions/checkout@v7
@@ -115,9 +114,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false # don't fail fast as sometimes failures are arch/OS specific
-      matrix:
-        os: [ubuntu-26.04, macos-26, windows-2025]
-
+      matrix: { os: [ubuntu-26.04, macos-26, windows-2025] }
     steps:
       - uses: actions/checkout@v7
         with: { persist-credentials: false }
@@ -144,13 +141,12 @@ jobs:
 
       - name: Run all wasi-testsuite
         working-directory: wasi-testsuite
-        run: |
-          python test-runner/wasi_test_runner.py \
-            -t ./tests/assemblyscript/testsuite/ \
-            ./tests/c/testsuite/ \
-            ./tests/rust/testsuite/ \
-            -f ../.github/wasi_testsuite_skip.json \
-            -r ../.github/wasi_testsuite_adapter.py
+        run: python test-runner/wasi_test_runner.py
+          -t ./tests/assemblyscript/testsuite/
+          ./tests/c/testsuite/
+          ./tests/rust/testsuite/
+          -f ../.github/wasi_testsuite_skip.json
+          -r ../.github/wasi_testsuite_adapter.py
 
   go_tests:
     # Due to the embedding of the GOROOT of the building env (https://github.com/golang/go/blob/go1.24.0/src/os/os_test.go#L115),
@@ -159,20 +155,7 @@ jobs:
     runs-on: ${{ matrix.os.version }}
     strategy:
       fail-fast: false # don't fail fast as sometimes failures are arch/OS specific
-      matrix:
-        # version is too verbose to be present in the name, so we use the name instead.
-        # Note that it'd be better to use runner.os in the name, but the runner context is not available in the name field.
-        os:
-          - version: ubuntu-26.04
-            name: Ubuntu
-            arch: amd64
-          - version: macos-26
-            name: macOS
-            arch: arm64
-          - version: windows-2025
-            name: Windows
-            arch: amd64
-
+      matrix: { os: [*ubuntu, *macos, *win] }
     steps:
       - uses: actions/checkout@v7
         with: { persist-credentials: false }
@@ -215,8 +198,6 @@ jobs:
     strategy:
       fail-fast: false # don't fail fast as sometimes failures are arch/OS specific
       matrix:
-        # version is too verbose to be present in the name, so we use the name instead.
-        # Note that it'd be better to use runner.os in the name, but the runner context is not available in the name field.
         os:
           - version: ubuntu-26.04
             name: Ubuntu
