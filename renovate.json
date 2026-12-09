@@ -18,9 +18,10 @@
     {
       "customType": "regex",
       "managerFilePatterns": ["/^mise\\.toml$/"],
-      "matchStrings": ["(?:^|\\n)emsdk\\s*=\\s*\"(?<currentValue>[^\"]+)\""],
-      "datasourceTemplate": "github-tags",
-      "depNameTemplate": "emscripten-core/emsdk"
+      "matchStrings": [
+        "(?:^|\\r?\\n)\\s*[\\w-]+\\s*=\\s*(?:\\{\\s*version\\s*=\\s*)?\"(?<currentValue>[^\"]+)\"[^\\r\\n]*?# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)"
+      ],
+      "extractVersionTemplate": "^(?:v|version_)?(?<version>.+)$"
     }
   ],
   "packageRules": [
@@ -48,6 +49,12 @@
       "matchUpdateTypes": ["minor", "patch", "digest", "pinDigest"],
       "groupName": "GitHub Actions",
       "automerge": true
+    },
+    {
+      "description": "Track the actionlint fork via the alias annotation, not the upstream registry entry",
+      "matchManagers": ["mise"],
+      "matchPackageNames": ["rhysd/actionlint"],
+      "enabled": false
     },
     {
       "description": "Keep GitHub-owned actions and mise-action on rolling release tags",

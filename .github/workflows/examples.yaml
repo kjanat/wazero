@@ -55,7 +55,7 @@ jobs:
         run: make build.examples.tinygo
 
       - name: Build AssemblyScript examples
-        run: make build.examples.as
+        run: PATH="$(mise where node)/bin:${PATH}" make build.examples.as
 
       - name: Build zig-cc examples
         run: make build.examples.zig-cc

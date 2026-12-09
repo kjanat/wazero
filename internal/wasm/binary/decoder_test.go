@@ -127,7 +127,7 @@ func TestDecodeModule(t *testing.T) {
 			require.NoError(t, e)
 			// Set the FunctionType keys on the input.
 			for i := range tc.input.TypeSection {
-				tp := &(tc.input.TypeSection)[i]
+				tp := &tc.input.TypeSection[i]
 				_ = tp.String()
 			}
 			if len(tc.input.ImportSection) > 0 {

@@ -47,7 +47,7 @@ jobs:
       - uses: kjanat/mise-action@v6
         if: steps.binary-cache.outputs.cache-hit != 'true'
         with:
-          install_args: github:WebAssembly/binaryen
+          install_args: binaryen
 
       - name: Read Zig stdlib version
         id: zig-config
@@ -74,7 +74,7 @@ jobs:
           curl -fsSLo "${zig_source}/source.tar.xz" "https://ziglang.org/download/${ZIG_VERSION}/zig-${ZIG_VERSION}.tar.xz"
           echo "72014e700e50c0d3528cef3adf80b76b26ab27730133e8202716a187a799e951  ${zig_source}/source.tar.xz" | sha256sum --check
           tar -xJ --strip-components=1 -C "${zig_source}" -f "${zig_source}/source.tar.xz"
-          binaryen_bin="$(mise where github:WebAssembly/binaryen)/bin"
+          binaryen_bin="$(mise where binaryen)/bin"
           ZIG_LOCAL_CACHE_DIR="${zig_source}/zig-cache" PATH="${binaryen_bin}:${PATH}" make build.zig zigroot="${zig_source}"
 
       - uses: actions/upload-artifact@v7
@@ -220,11 +220,16 @@ jobs:
           cd "$STDLIB_TESTS"
           make build.gowasip1
 
-      # The wasip1 stdlib tests are really path sensitive, so they expect a writeable /tmp directory to be available.
-      # We create it at the root of `C:`. This is normally only necessary on GHA Windows runners.
-      - if: ${{ matrix.os.name == 'Windows' }}
+      - name: Set Windows WASI temp directory
+        if: runner.os == 'Windows'
         run: |
-          mkdir -p /c/tmp
+          tmp="$(cygpath -au "${GITHUB_WORKSPACE}")/.wasip1-tmp"
+          if ! mkdir -p "${tmp}" || [[ ! -w "${tmp}" ]]; then
+            [[ -d /d/ ]] || exit 1
+            tmp="$(mktemp -d /d/wazero-wasip1.XXXXXX)"
+          fi
+          tmp="$(cygpath -aw "${tmp}")"
+          printf 'TMP=%s\nTEMP=%s\n' "${tmp}" "${tmp}" >> "$GITHUB_ENV"
 
       - name: Run built test binaries
         run: |

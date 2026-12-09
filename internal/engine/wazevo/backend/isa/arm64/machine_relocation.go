@@ -54,7 +54,7 @@ func (m *machine) ResolveRelocations(
 	for _, r := range relocations {
 		instrOffset := r.Offset
 		calleeFnOffset := refToBinaryOffset[r.FuncRef]
-		diff := int64(calleeFnOffset) - (instrOffset)
+		diff := int64(calleeFnOffset) - instrOffset
 		// Check if the diff is within the range of the branch instruction.
 		if diff < minUnconditionalBranchOffset || diff > maxUnconditionalBranchOffset {
 			// Find the near trampoline island from callTrampolineIslandOffsets.
@@ -63,7 +63,7 @@ func (m *machine) ResolveRelocations(
 			// (see also encodeCallTrampolineIsland)
 			funcOffset := int(r.FuncRef) - importedFns
 			islandTargetOffset := islandOffset + trampolineCallSize*funcOffset
-			diff = int64(islandTargetOffset) - (instrOffset)
+			diff = int64(islandTargetOffset) - instrOffset
 			if diff < minUnconditionalBranchOffset || diff > maxUnconditionalBranchOffset {
 				panic("BUG in trampoline placement")
 			}

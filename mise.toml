@@ -1,22 +1,32 @@
-[tools]
-go = "1.27.4"
-node = "24"
-python = "3.15.2"
-tinygo = "0.44.0"
-zig = "0.13.0"
-zig-stdlib = "0.11.0"
-emsdk = "3.1.40"
-rust = { version = "1.100.1", profile = "minimal", targets = ["wasm32-unknown-unknown", "wasm32-wasip1"] }
-"cargo:cargo-fuzz" = "0.13.2"
-"github:WebAssembly/wabt" = { version = "1.0.39", version_prefix = "", strip_components = 1, bin_path = "bin" }
-"github:WebAssembly/binaryen" = { version = "116", version_prefix = "version_", strip_components = 1, bin_path = "bin" }
-wasm-tools = "1.245.1"
+[tools]  # tombi: format.rules.table-keys-order = "ascending"
+actionlint    = "1.17.1" # renovate: datasource=github-releases depName=kjanat/actionlint
+asmfmt        = "1.3.2"  # renovate: datasource=go depName=github.com/klauspost/asmfmt
+binaryen      = { version = "134.a", version_prefix = "version_", strip_components = 1, bin_path = "bin" } # renovate: datasource=github-releases depName=WebAssembly/binaryen
+cargo-fuzz    = "0.13.2" # renovate: datasource=crate depName=cargo-fuzz
+emsdk         = "7.0.4" # renovate: datasource=github-tags depName=emscripten-core/emsdk
+gofumpt       = "0.12.0"
 golangci-lint = "2.15.0"
-actionlint = "1.7.12"
-gofumpt = "0.6.0"
-"go:github.com/rinchsan/gosimports/cmd/gosimports" = "0.3.8"
-"go:github.com/klauspost/asmfmt/cmd/asmfmt" = "1.3.2"
-"npm:@kjanat/fmt" = "0.62.0"
+gosimports    = "0.3.8" # renovate: datasource=go depName=github.com/rinchsan/gosimports
+kfmt          = "0.65.0" # renovate: datasource=npm depName=@kjanat/fmt
+node          = "26"
+python        = "3.15.2"
+rust          = { version = "1.100.1", profile = "minimal", targets = ["wasm32-unknown-unknown", "wasm32-wasip1"] }
+tinygo        = "0.45.0"
+wabt          = { version = "1.0.42", version_prefix = "", strip_components = 1, bin_path = "bin" } # renovate: datasource=github-releases depName=WebAssembly/wabt
+wasm-tools    = "1.264.0"
+zig           = "0.13.0"
+zig-stdlib    = "0.11.0"
 
-[tool_alias]
+[tool_alias]  # tombi: format.rules.table-keys-order = "ascending"
+actionlint = "github:kjanat/actionlint"
+asmfmt     = "go:github.com/klauspost/asmfmt/cmd/asmfmt"
+binaryen   = "github:WebAssembly/binaryen"
+cargo-fuzz = "cargo:cargo-fuzz"
+gosimports = "go:github.com/rinchsan/gosimports/cmd/gosimports"
+kfmt       = "npm:@kjanat/fmt"
+wabt       = "github:WebAssembly/wabt"
 zig-stdlib = "core:zig"
+
+[settings]  # tombi: format.rules.table-keys-order = "ascending"
+experimental                        = true
+idiomatic_version_file_enable_tools = ["go"]

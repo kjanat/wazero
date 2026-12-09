@@ -206,7 +206,7 @@ build.spectest.threads:
 .PHONY: build.spectest.extended_const
 build.spectest.extended_const:
 	@cd $(spectest_extended_const_testdata_dir) && for f in `find . -name '*.wast'`; do \
-		wast2json --enable-extended-const --debug-names $$f; \
+		wast2json --debug-names $$f; \
 	done
 
 .PHONY: build.spectest.tail_call
@@ -215,7 +215,7 @@ build.spectest.tail_call:
 	@mkdir -p $(spectest_tail_call_testdata_dir)
 	@$(fetch_wast) WebAssembly/testsuite $(spec_version_tail_call) $(spectest_tail_call_testdata_dir) proposals/tail-call
 	@cd $(spectest_tail_call_testdata_dir) && for f in `find . -name '*.wast'`; do \
-		wast2json --enable-tail-call --debug-names $$f; \
+		wast2json --debug-names $$f; \
 	done
 	@cd $(spectest_tail_call_testdata_dir) && set -- *.json; test -s "$$1" || { echo "No generated JSON in $(spectest_tail_call_testdata_dir)" >&2; exit 1; }
 

@@ -99,7 +99,7 @@ func decodeConstantExpression(r *bytes.Reader, enabledFeatures api.CoreFeatures,
 				return fmt.Errorf("read vector const instruction immediates: needs 16 bytes but was %d bytes", n)
 			}
 		case wasm.OpcodeEnd:
-			data := make([]byte, lenAtStart-(r.Len()))
+			data := make([]byte, lenAtStart-r.Len())
 			if _, err := r.ReadAt(data, startPos); err != nil {
 				return fmt.Errorf("error re-buffering ConstantExpression.Data: %w", err)
 			}

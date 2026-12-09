@@ -4,8 +4,9 @@ We welcome contributions from the community. Please read the following guideline
 
 ## Development tools
 
-CI installs the toolchains in [`mise.toml`](mise.toml). For a Go-only setup,
-run `mise install go` and `MISE_EXEC_AUTO_INSTALL=false mise exec -- make test`. For the full checks and
+CI reads the Go toolchain from [`go.mod`](go.mod) and the other tools from
+[`mise.toml`](mise.toml). For a Go-only setup, run `mise install go` and
+`MISE_EXEC_AUTO_INSTALL=false mise exec -- make test`. For the full checks and
 fixture builds on Linux, run `mise install` first, then
 `mise exec -- make build.spectest check`.
 
