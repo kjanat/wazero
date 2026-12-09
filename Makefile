@@ -152,7 +152,7 @@ build.spectest:
 	@$(MAKE) build.spectest.extended_const
 	@$(MAKE) build.spectest.exception_handling
 	@$(MAKE) build.spectest.typed_function_references
-	@kfmt internal/integration_test/spectest
+	@kfmt "$(spectest_base_dir)/**/testdata/**/*.json"
 
 .PHONY: build.spectest.v1
 build.spectest.v1: # Note: wabt by default uses >1.0 features, so wast2json flags might drift as they include more. See WebAssembly/wabt#1878

@@ -14,6 +14,15 @@
   "internalChecksAsSuccess": false,
   "git-submodules": { "enabled": true },
   "gomod": { "postUpdateOptions": ["gomodTidyAll"] },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^mise\\.toml$/"],
+      "matchStrings": ["(?:^|\\n)emsdk\\s*=\\s*\"(?<currentValue>[^\"]+)\""],
+      "datasourceTemplate": "github-tags",
+      "depNameTemplate": "emscripten-core/emsdk"
+    }
+  ],
   "packageRules": [
     {
       "description": "Batch Go module dependencies separately from compilers and CI tools",
@@ -55,7 +64,7 @@
     {
       "description": "Batch Go patch toolchain updates across module directives and CI",
       "matchPackageNames": ["go", "golang/go", "actions/go-versions"],
-      "matchDatasources": ["golang-version", "github-releases"],
+      "matchDatasources": ["golang-version", "github-releases", "github-tags"],
       "matchUpdateTypes": ["patch"],
       "groupName": "Go toolchain patches",
       "automerge": true
@@ -67,8 +76,8 @@
       "automerge": false
     },
     {
-      "matchPackageNames": ["go", "actions/go-versions", "actions/python-versions"],
-      "matchDatasources": ["golang-version", "github-releases"],
+      "matchPackageNames": ["go", "golang/go", "actions/go-versions", "actions/python-versions", "python/cpython"],
+      "matchDatasources": ["golang-version", "github-releases", "github-tags"],
       "matchUpdateTypes": ["minor"],
       "dependencyDashboardApproval": true,
       "automerge": false
