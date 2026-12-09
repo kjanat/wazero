@@ -35,8 +35,7 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
+        with: { persist-credentials: false }
 
       - uses: actions/cache@v6
         id: binary-cache
@@ -46,8 +45,7 @@ jobs:
 
       - uses: kjanat/mise-action@v6
         if: steps.binary-cache.outputs.cache-hit != 'true'
-        with:
-          install_args: binaryen
+        with: { install_args: binaryen }
 
       - uses: kjanat/setup-zig@v3
         id: zig
@@ -98,8 +96,7 @@ jobs:
     steps:
       - name: Checkout wazero
         uses: actions/checkout@v7
-        with:
-          persist-credentials: false
+        with: { persist-credentials: false }
 
       - uses: actions/download-artifact@v8
         with:
@@ -107,13 +104,11 @@ jobs:
           path: ${{ env.STDLIB_TESTS }}/testdata/zig
 
       - uses: kjanat/mise-action@v6
-        with:
-          install_args: go
+        with: { install_args: go }
 
       - name: Run built test binaries
-        run: |
-          cd "$STDLIB_TESTS"
-          go test -bench='BenchmarkZig' -timeout=20m -benchtime=1x
+        working-directory: ${{ env.STDLIB_TESTS }}
+        run: go test -bench='BenchmarkZig' -timeout=20m -benchtime=1x
 
   wasi-testsuite:
     name: wasi-testsuite
@@ -125,12 +120,10 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
+        with: { persist-credentials: false }
 
       - uses: kjanat/mise-action@v6
-        with:
-          install_args: go python
+        with: { install_args: go python }
 
       - name: Install wazero
         run: go install ./cmd/wazero
@@ -182,28 +175,24 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
+        with: { persist-credentials: false }
 
       - uses: kjanat/mise-action@v6
         id: mise
-        with:
-          install_args: go
+        with: { install_args: go }
 
       - name: Cache Go test binaries
         id: cache-go-test-binaries
         uses: actions/cache@v6
         with:
-          path:
-            ${{ env.STDLIB_TESTS }}/testdata/go
+          path: ${{ env.STDLIB_TESTS }}/testdata/go
           # Use precise Go version from the active toolchain as patch version differences can affect tests.
           key: go-wasip1-binaries-${{ matrix.os.version }}-go${{ steps.mise.outputs.go }}-${{ matrix.os.arch }}-${{ hashFiles(format('{0}/Makefile', env.STDLIB_TESTS)) }}
 
       - if: ${{ steps.cache-go-test-binaries.outputs.cache-hit != 'true' }}
         name: Build Test Binaries
-        run: |
-          cd "$STDLIB_TESTS"
-          make build.gowasip1
+        working-directory: ${{ env.STDLIB_TESTS }}
+        run: make build.gowasip1
 
       - name: Set Windows WASI temp directory
         if: runner.os == 'Windows'
@@ -217,9 +206,8 @@ jobs:
           printf 'TMP=%s\nTEMP=%s\n' "${tmp}" "${tmp}" >> "$GITHUB_ENV"
 
       - name: Run built test binaries
-        run: |
-          cd "$STDLIB_TESTS"
-          go test -bench='BenchmarkWasip1' -timeout=20m -benchtime=1x
+        working-directory: ${{ env.STDLIB_TESTS }}
+        run: go test -bench='BenchmarkWasip1' -timeout=20m -benchtime=1x
 
   libsodium:
     name: libsodium (${{ matrix.os.name }}, ${{ matrix.os.arch }})
@@ -240,12 +228,10 @@ jobs:
     steps:
       - name: Checkout wazero
         uses: actions/checkout@v7
-        with:
-          persist-credentials: false
+        with: { persist-credentials: false }
 
       - uses: kjanat/mise-action@v6
-        with:
-          install_args: go
+        with: { install_args: go }
 
       - name: Download test binaries
         run: make libsodium
