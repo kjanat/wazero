@@ -30,6 +30,8 @@ jobs:
   check:
     name: Pre-commit check
     runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    cancel-timeout-minutes: 1
     steps:
       - uses: actions/checkout@v7
         with: { persist-credentials: false }
@@ -51,6 +53,8 @@ jobs:
           - &ubuntu { os: ubuntu-26.04, arch: amd64 }
           - &macos { os: macos-26, arch: arm64 }
           - { os: windows-2025, arch: amd64 }
+    timeout-minutes: 15
+    cancel-timeout-minutes: 1
     steps:
       - uses: actions/checkout@v7
         with: { persist-credentials: false }
@@ -104,11 +108,10 @@ jobs:
       matrix:
         platform:
           - *ubuntu
-          - os: ubuntu-26.04
-            arch: amd64
-            no_prot_exec: true
+          - { os: ubuntu-26.04, arch: amd64, no_prot_exec: true }
           - { os: ubuntu-26.04-arm, arch: arm64 }
-
+    timeout-minutes: 15
+    cancel-timeout-minutes: 1
     steps:
       - uses: actions/checkout@v7
         with: { persist-credentials: false }
@@ -174,6 +177,8 @@ jobs:
           - { name: freebsd, version: "14.3" }
           - { name: openbsd, version: "7.8" }
           - { name: netbsd, version: "10.1" }
+    timeout-minutes: 15
+    cancel-timeout-minutes: 1
     steps:
       - uses: actions/checkout@v7
         with: { persist-credentials: false }
@@ -216,6 +221,8 @@ jobs:
           - { name: dragonfly, version: "6.4.2" }
           - { name: illumos, version: "r151054" }
           - { name: solaris, version: "11.4" }
+    timeout-minutes: 15
+    cancel-timeout-minutes: 1
     steps:
       - uses: actions/checkout@v7
         with: { persist-credentials: false }
@@ -266,8 +273,9 @@ jobs:
     runs-on: ${{ matrix.platform.os }}
     strategy:
       fail-fast: false # don't fail fast as sometimes failures are arch/OS specific
-      matrix:
-        platform: [*ubuntu, *macos]
+      matrix: { platform: [*ubuntu, *macos] }
+    timeout-minutes: 15
+    cancel-timeout-minutes: 1
     steps:
       - uses: actions/checkout@v7
       - uses: kjanat/mise-action@v6
