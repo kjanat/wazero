@@ -47,21 +47,35 @@ jobs:
       - uses: kjanat/mise-action@v6
         if: steps.binary-cache.outputs.cache-hit != 'true'
         with:
-          install_args: zig-stdlib github:WebAssembly/binaryen
+          install_args: github:WebAssembly/binaryen
+
+      - name: Read Zig stdlib version
+        id: zig-config
+        if: steps.binary-cache.outputs.cache-hit != 'true'
+        run: |
+          version="$(mise config get --file mise.toml tools.zig-stdlib)"
+          printf 'version=%s\n' "${version}" >> "$GITHUB_OUTPUT"
+
+      - uses: kjanat/setup-zig@v3
+        id: zig
+        if: steps.binary-cache.outputs.cache-hit != 'true'
+        with:
+          version: ${{ steps.zig-config.outputs.version }}
+          use-cache: false
 
       - name: Build Stdlib test binary
         if: steps.binary-cache.outputs.cache-hit != 'true'
         working-directory: ${{ env.STDLIB_TESTS }}
+        env:
+          ZIG_VERSION: ${{ steps.zig.outputs.version }}
         run: |
-          zig_bin="$(mise where zig-stdlib)"
-          zig_version="$("${zig_bin}/zig" version)"
           zig_source="${RUNNER_TEMP}/zig-source"
           mkdir -p "${zig_source}"
-          curl -fsSLo "${zig_source}/source.tar.xz" "https://ziglang.org/download/${zig_version}/zig-${zig_version}.tar.xz"
+          curl -fsSLo "${zig_source}/source.tar.xz" "https://ziglang.org/download/${ZIG_VERSION}/zig-${ZIG_VERSION}.tar.xz"
           echo "72014e700e50c0d3528cef3adf80b76b26ab27730133e8202716a187a799e951  ${zig_source}/source.tar.xz" | sha256sum --check
           tar -xJ --strip-components=1 -C "${zig_source}" -f "${zig_source}/source.tar.xz"
           binaryen_bin="$(mise where github:WebAssembly/binaryen)/bin"
-          PATH="${zig_bin}:${binaryen_bin}:${PATH}" make build.zig zigroot="${zig_source}"
+          ZIG_LOCAL_CACHE_DIR="${zig_source}/zig-cache" PATH="${binaryen_bin}:${PATH}" make build.zig zigroot="${zig_source}"
 
       - uses: actions/upload-artifact@v7
         with:
