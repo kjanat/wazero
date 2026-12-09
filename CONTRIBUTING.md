@@ -2,10 +2,21 @@
 
 We welcome contributions from the community. Please read the following guidelines carefully to maximize the chances of your PR being merged.
 
+## Development tools
+
+CI installs the toolchains in [`mise.toml`](mise.toml). For a Go-only setup,
+run `mise install go` and `MISE_EXEC_AUTO_INSTALL=false mise exec -- make test`. For the full checks and
+fixture builds on Linux, run `mise install` first, then
+`mise exec -- make build.spectest check`.
+
+The Zig stdlib fixture still uses Zig 0.11, with its source tree, and the example
+builds use the newer `zig` entry. Update the source archive checksum in
+the integration workflow if you intentionally change the stdlib Zig version.
+
 ## Coding Style
 
-- To ensure your change passes format checks, run `make check`. To format your files, you can run `make format`.
-- We follow standard Go table-driven tests and use an internal [testing library](./internal/testing/require) to assert correctness. To verify all tests pass, you can run `make test`.
+- To ensure your change passes format checks, run `mise exec -- make check`. To format your files, run `mise exec -- make format`.
+- We follow standard Go table-driven tests and use an internal [testing library](./internal/testing/require) to assert correctness. To verify all tests pass, run `mise exec -- make test`.
 
 ## DCO
 

@@ -17,11 +17,8 @@ defaults:
   run: # use bash for all operating systems unless overridden
     shell: bash
 
-env: # Update this prior to requiring a higher minor version in go.mod
-  GO_VERSION: "1.27"
-  ZIG_VERSION: "0.11.0"
-  BINARYEN_VERSION: "116"
-  STDLIB_TESTS: "internal/integration_test/stdlibs"
+env:
+  STDLIB_TESTS: internal/integration_test/stdlibs
 
 permissions:
   contents: read
@@ -35,47 +32,42 @@ jobs:
   build_zig_test_binary:
     name: Build Zig test binary
     runs-on: ubuntu-26.04
-    env:
-      ZIG_SOURCE: zig-source
-      BINARYEN_INSTALL: binaryen-install
 
     steps:
-      - name: Checkout wazero
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/cache@v6
         id: binary-cache
         with:
-          # Use share the cache containing archives across OSes.
-          enableCrossOsArchive: true
-          key: zig-stdlib-test-binary-${{ env.ZIG_VERSION }}-${{ hashFiles(format('{0}/Makefile', env.STDLIB_TESTS)) }}
-          path:
-            ${{ env.STDLIB_TESTS }}/testdata/zig
+          key: zig-stdlib-${{ hashFiles('mise.toml', 'internal/integration_test/stdlibs/Makefile') }}
+          path: ${{ env.STDLIB_TESTS }}/testdata/zig
 
-      - name: Set up Zig
+      - uses: kjanat/mise-action@v6
         if: steps.binary-cache.outputs.cache-hit != 'true'
-        uses: kjanat/setup-zig@v3
         with:
-          version: ${{ env.ZIG_VERSION }}
-
-      - name: Download Zig source code
-        if: steps.binary-cache.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p "$HOME/$ZIG_SOURCE"
-          curl -sSL "https://ziglang.org/download/${ZIG_VERSION}/zig-${ZIG_VERSION}.tar.xz" | tar -xJ --strip-components=1 -C "$HOME/$ZIG_SOURCE"
-
-      - name: Install Binaryen build
-        if: steps.binary-cache.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p "$HOME/$BINARYEN_INSTALL"
-          curl -sSL "https://github.com/WebAssembly/binaryen/releases/download/version_${BINARYEN_VERSION}/binaryen-version_${BINARYEN_VERSION}-x86_64-linux.tar.gz" | tar -xz --strip-components=1 -C "$HOME/$BINARYEN_INSTALL"
+          install_args: zig-stdlib github:WebAssembly/binaryen
 
       - name: Build Stdlib test binary
         if: steps.binary-cache.outputs.cache-hit != 'true'
+        working-directory: ${{ env.STDLIB_TESTS }}
         run: |
-          PATH="$HOME/$BINARYEN_INSTALL/bin:$PATH"
-          cd "$STDLIB_TESTS"
-          make build.zig zigroot="$HOME/$ZIG_SOURCE"
+          zig_bin="$(mise where zig-stdlib)"
+          zig_version="$("${zig_bin}/zig" version)"
+          zig_source="${RUNNER_TEMP}/zig-source"
+          mkdir -p "${zig_source}"
+          curl -fsSLo "${zig_source}/source.tar.xz" "https://ziglang.org/download/${zig_version}/zig-${zig_version}.tar.xz"
+          echo "72014e700e50c0d3528cef3adf80b76b26ab27730133e8202716a187a799e951  ${zig_source}/source.tar.xz" | sha256sum --check
+          tar -xJ --strip-components=1 -C "${zig_source}" -f "${zig_source}/source.tar.xz"
+          binaryen_bin="$(mise where github:WebAssembly/binaryen)/bin"
+          PATH="${zig_bin}:${binaryen_bin}:${PATH}" make build.zig zigroot="${zig_source}"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: zig-stdlib
+          path: ${{ env.STDLIB_TESTS }}/testdata/zig/*.wasm
+          if-no-files-found: error
 
   zig:
     needs: build_zig_test_binary
@@ -100,21 +92,17 @@ jobs:
     steps:
       - name: Checkout wazero
         uses: actions/checkout@v7
-
-      - uses: actions/cache@v6
-        id: binary-cache
         with:
-          # Use share the cache containing archives across OSes.
-          enableCrossOsArchive: true
-          # We need this cache to run tests.
-          fail-on-cache-miss: true
-          key: zig-stdlib-test-binary-${{ env.ZIG_VERSION }}
-          path:
-            ${{ env.STDLIB_TESTS }}/testdata/zig
+          persist-credentials: false
 
-      - uses: actions/setup-go@v7
+      - uses: actions/download-artifact@v8
         with:
-          go-version: ${{ env.GO_VERSION }}
+          name: zig-stdlib
+          path: ${{ env.STDLIB_TESTS }}/testdata/zig
+
+      - uses: kjanat/mise-action@v6
+        with:
+          install_args: go
 
       - name: Run built test binaries
         run: |
@@ -130,22 +118,20 @@ jobs:
         os: [ubuntu-26.04, macos-26, windows-2025]
 
     steps:
-      - uses: actions/cache@v6
-        id: cache
+      - uses: actions/checkout@v7
         with:
-          path:
-            ~/go/pkg/mod
-          key: integration-test-wasi-testsuite-${{ runner.os }}-go-${{ env.GO_VERSION }}-${{ hashFiles('**/go.sum') }}
+          persist-credentials: false
 
-      - uses: actions/setup-go@v7
+      - uses: kjanat/mise-action@v6
         with:
-          go-version: ${{ env.GO_VERSION }}
-
-      - name: Checkout wazero
-        uses: actions/checkout@v7
+          install_args: go python
 
       - name: Install wazero
-        run: go install ./cmd/wazero
+        env:
+          GOBIN: ${{ runner.temp }}/wazero-bin
+        run: |
+          go install ./cmd/wazero
+          echo "${GOBIN}" >> "$GITHUB_PATH"
 
       - name: Checkout wasi-testsuite
         uses: actions/checkout@v7
@@ -155,22 +141,16 @@ jobs:
           # TODO: once the wasi-testsuite is stable, we should use the latest tag instead of a branch.
           ref: c9c751586fd86b321d595bbef13f2c7403cfdbc5
           path: wasi-testsuite
-
-      - name: Initialize Python environment
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.15" # latest version of python 3
-          cache: pip
+          persist-credentials: false
 
       - name: Install dependencies
         working-directory: wasi-testsuite/test-runner
-        run: |
-          python3 -m pip install -r requirements.txt
+        run: python -m pip install -r requirements.txt
 
       - name: Run all wasi-testsuite
         working-directory: wasi-testsuite
         run: |
-          python3 test-runner/wasi_test_runner.py \
+          python test-runner/wasi_test_runner.py \
             -t ./tests/assemblyscript/testsuite/ \
             ./tests/c/testsuite/ \
             ./tests/rust/testsuite/ \
@@ -180,7 +160,7 @@ jobs:
   go_tests:
     # Due to the embedding of the GOROOT of the building env (https://github.com/golang/go/blob/go1.24.0/src/os/os_test.go#L115),
     # we have to build and cache on each OS unlike others in this file.
-    name: Go-${{ matrix.go-version }} (${{ matrix.os.name }}, ${{ matrix.os.arch }})
+    name: Go stdlib (${{ matrix.os.name }}, ${{ matrix.os.arch }})
     runs-on: ${{ matrix.os.version }}
     strategy:
       fail-fast: false # don't fail fast as sometimes failures are arch/OS specific
@@ -197,17 +177,19 @@ jobs:
           - version: windows-2025
             name: Windows
             arch: amd64
-        go-version:
-          - "1.27"
 
     steps:
-      - id: setup-go
-        uses: actions/setup-go@v7
+      - uses: actions/checkout@v7
         with:
-          go-version: ${{ matrix.go-version }}
+          persist-credentials: false
 
-      - name: Checkout wazero
-        uses: actions/checkout@v7
+      - uses: kjanat/mise-action@v6
+        with:
+          install_args: go
+
+      - name: Read Go toolchain version
+        id: go
+        run: echo "version=$(go env GOVERSION)" >> "$GITHUB_OUTPUT"
 
       - name: Cache Go test binaries
         id: cache-go-test-binaries
@@ -215,8 +197,8 @@ jobs:
         with:
           path:
             ${{ env.STDLIB_TESTS }}/testdata/go
-          # Use precise Go version from setup-go as patch version differences can effect tests.
-          key: go-wasip1-binaries-${{ matrix.os.version }}-${{ steps.setup-go.outputs.go-version }}-${{ matrix.os.arch }}-${{ hashFiles(format('{0}/Makefile', env.STDLIB_TESTS)) }}
+          # Use precise Go version from the active toolchain as patch version differences can affect tests.
+          key: go-wasip1-binaries-${{ matrix.os.version }}-${{ steps.go.outputs.version }}-${{ matrix.os.arch }}-${{ hashFiles(format('{0}/Makefile', env.STDLIB_TESTS)) }}
 
       - if: ${{ steps.cache-go-test-binaries.outputs.cache-hit != 'true' }}
         name: Build Test Binaries
@@ -228,7 +210,7 @@ jobs:
       # We create it at the root of `C:`. This is normally only necessary on GHA Windows runners.
       - if: ${{ matrix.os.name == 'Windows' }}
         run: |
-          mkdir /c/tmp
+          mkdir -p /c/tmp
 
       - name: Run built test binaries
         run: |
@@ -254,10 +236,12 @@ jobs:
     steps:
       - name: Checkout wazero
         uses: actions/checkout@v7
-
-      - uses: actions/setup-go@v7
         with:
-          go-version: ${{ env.GO_VERSION }}
+          persist-credentials: false
+
+      - uses: kjanat/mise-action@v6
+        with:
+          install_args: go
 
       - name: Download test binaries
         run: make libsodium

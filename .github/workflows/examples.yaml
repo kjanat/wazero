@@ -7,6 +7,7 @@ on:
       - "examples/**"
       - "imports/**/example/**"
       - "Makefile"
+      - "mise.toml"
   push:
     branches: [master]
     paths:
@@ -14,11 +15,7 @@ on:
       - "examples/**"
       - "imports/**/example/**"
       - "Makefile"
-
-env:
-  EMSDK_VERSION: "3.1.40"
-  TINYGO_VERSION: "0.44.0"
-  ZIG_VERSION: "0.13.0"
+      - "mise.toml"
 
 permissions:
   contents: read
@@ -34,55 +31,15 @@ jobs:
   examples:
     name: Build examples
     runs-on: ubuntu-26.04
-    strategy:
-      matrix:
-        go-version:
-          - "1.27" # Max version supported by TinyGo 0.44.0
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - uses: actions/setup-go@v7
+      - uses: actions/checkout@v7
         with:
-          go-version: ${{ matrix.go-version }}
+          persist-credentials: false
 
-      - name: Install TinyGo
-        run: | # installing via curl so commands are similar on OS/x
-          tinygo_version="$TINYGO_VERSION"
-          curl -sSL "https://github.com/tinygo-org/tinygo/releases/download/v${tinygo_version}/tinygo${tinygo_version}.linux-amd64.tar.gz" | sudo tar -C /usr/local -xzf -
-          echo "TINYGOROOT=/usr/local/tinygo" >> "$GITHUB_ENV"
-          echo "/usr/local/tinygo/bin" >> "$GITHUB_PATH"
-
-      - name: Install Zig
-        run: |
-          sudo apt install xz-utils
-          wget -c "https://ziglang.org/download/${ZIG_VERSION}/zig-linux-x86_64-${ZIG_VERSION}.tar.xz" -O - | sudo tar -xJ --strip-components=1 -C /usr/local/bin
-
-      - name: Cache Emscripten
-        id: cache-emsdk
-        uses: actions/cache@v6
+      - uses: kjanat/mise-action@v6
         with:
-          path: emsdk
-          key: ${{ runner.os }}-emcc-${{env.EMSDK_VERSION}}
-
-      - name: Checkout Emscripten
-        if: steps.cache-emsdk.outputs.cache-hit != 'true'
-        uses: actions/checkout@v7
-        with:
-          repository: emscripten-core/emsdk
-          path: emsdk
-
-      - name: Install Emscripten
-        if: steps.cache-emsdk.outputs.cache-hit != 'true'
-        run: |
-          ./emsdk/emsdk install "$EMSDK_VERSION"
-
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          toolchain: stable
-          targets: wasm32-unknown-unknown, wasm32-wasip1
+          install_args: go node python tinygo zig rust emsdk
 
       - name: Build TinyGo examples
         run: make build.examples.tinygo
@@ -100,10 +57,7 @@ jobs:
         run: make build.examples.zig
 
       - name: Build Emscripten examples
-        run: |
-          ./emsdk/emsdk activate "$EMSDK_VERSION"
-          source ./emsdk/emsdk_env.sh
-          make build.examples.emscripten
+        run: make build.examples.emscripten
 
       - name: Run example tests
         run: make test.examples

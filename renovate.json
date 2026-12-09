@@ -41,8 +41,20 @@
       "automerge": true
     },
     {
+      "description": "Keep GitHub-owned actions and mise-action on rolling release tags",
+      "matchManagers": ["github-actions"],
+      "matchPackageNames": ["/^actions\\//", "kjanat/mise-action"],
+      "pinDigests": false
+    },
+    {
+      "description": "Keep mise-action on the v6 channel",
+      "matchManagers": ["github-actions"],
+      "matchPackageNames": ["kjanat/mise-action"],
+      "enabled": false
+    },
+    {
       "description": "Batch Go patch toolchain updates across module directives and CI",
-      "matchPackageNames": ["go", "actions/go-versions"],
+      "matchPackageNames": ["go", "golang/go", "actions/go-versions"],
       "matchDatasources": ["golang-version", "github-releases"],
       "matchUpdateTypes": ["patch"],
       "groupName": "Go toolchain patches",

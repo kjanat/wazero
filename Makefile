@@ -1,11 +1,6 @@
 
-gofumpt       := mvdan.cc/gofumpt@v0.6.0
-gosimports    := github.com/rinchsan/gosimports/cmd/gosimports@v0.3.8
-golangci_lint := github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0
-asmfmt        := github.com/klauspost/asmfmt/cmd/asmfmt@v1.3.2
 # sync this with netlify.toml!
 hugo          := github.com/gohugoio/hugo@v0.115.2
-kjanat_fmt    := @kjanat/fmt@0.62.0
 
 # Make 3.81 doesn't support '**' globbing: Set explicitly instead of recursion.
 all_sources   := $(wildcard *.go */*.go */*/*.go */*/*/*.go */*/*/*.go */*/*/*/*.go)
@@ -157,7 +152,7 @@ build.spectest:
 	@$(MAKE) build.spectest.extended_const
 	@$(MAKE) build.spectest.exception_handling
 	@$(MAKE) build.spectest.typed_function_references
-	@npx --yes $(kjanat_fmt) internal/integration_test/spectest
+	@kfmt internal/integration_test/spectest
 
 .PHONY: build.spectest.v1
 build.spectest.v1: # Note: wabt by default uses >1.0 features, so wast2json flags might drift as they include more. See WebAssembly/wabt#1878
@@ -257,22 +252,17 @@ coverage: ## Generate test coverage
 	@go test -coverprofile=coverage.txt -covermode=atomic --coverpkg=$(coverpkg) $(main_packages)
 	@go tool cover -func coverage.txt
 
-golangci_lint_path := $(shell go env GOPATH)/bin/golangci-lint
-
-$(golangci_lint_path):
-	@go install $(golangci_lint)
-
 golangci_lint_goarch ?= $(shell go env GOARCH)
 
 .PHONY: lint
-lint: $(golangci_lint_path)
-	@GOARCH=$(golangci_lint_goarch) CGO_ENABLED=0 $(golangci_lint_path) run --timeout 5m
+lint:
+	@GOARCH=$(golangci_lint_goarch) CGO_ENABLED=0 golangci-lint run --timeout 5m
 
 .PHONY: format
 format:
-	@go run $(gofumpt) -l -w .
-	@go run $(gosimports) -local github.com/kjanat/ -w $(shell find . -name '*.go' -type f)
-	@go run $(asmfmt) -w $(shell find . -name '*.s' -type f)
+	@gofumpt -l -w .
+	@gosimports -local github.com/kjanat/ -w $(shell find . -name '*.go' -type f)
+	@asmfmt -w $(shell find . -name '*.s' -type f)
 
 .PHONY: check  # Pre-flight check for pull requests
 check:

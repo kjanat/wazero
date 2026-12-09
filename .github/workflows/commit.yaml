@@ -14,9 +14,6 @@ on:
       - "site/**"
       - "netlify.toml"
 
-env: # Update this prior to requiring a higher minor version in go.mod
-  GO_VERSION: "1.27"
-
 defaults:
   run: # use bash for all operating systems unless overridden
     shell: bash
@@ -34,41 +31,29 @@ jobs:
     name: Pre-commit check
     runs-on: ubuntu-26.04
     steps:
-      - name: Install latest wast2json and wasm-tools
-        run: | # Needed for build.spectest. wabt includes wast2json; wasm-tools is used for exception-handling spectests.
-          wabt_version=1.0.39
-          wabt_url=https://github.com/WebAssembly/wabt/releases/download/${wabt_version}/wabt-${wabt_version}-linux-x64.tar.gz
-          curl -sSL ${wabt_url} | tar --strip-components 2 -C /usr/local/bin -xzf - wabt-${wabt_version}/bin/wast2json
-          wasm_tools_version=1.245.1
-          wasm_tools_url=https://github.com/bytecodealliance/wasm-tools/releases/download/v${wasm_tools_version}/wasm-tools-${wasm_tools_version}-x86_64-linux.tar.gz
-          curl -sSL ${wasm_tools_url} | tar --strip-components 1 -C /usr/local/bin -xzf - wasm-tools-${wasm_tools_version}-x86_64-linux/wasm-tools
-
       - uses: actions/checkout@v7
-
-      - uses: actions/setup-go@v7
-        with: # not cache: true as we also need to cache golint
-          cache: false
-          go-version: ${{ env.GO_VERSION }}
-
-      - uses: actions/cache@v6
         with:
-          path: |
-            ~/.cache/go-build
-            ~/.cache/golangci-lint
-            ~/go/pkg/mod
-            ~/go/bin
-          key: check-${{ runner.os }}-go-${{ env.GO_VERSION }}-${{ hashFiles('**/go.sum', 'Makefile') }}
+          persist-credentials: false
+
+      - uses: kjanat/mise-action@v6
+        with:
+          install_args: >-
+            go python node github:WebAssembly/wabt wasm-tools
+            golangci-lint gofumpt go:github.com/rinchsan/gosimports/cmd/gosimports
+            go:github.com/klauspost/asmfmt/cmd/asmfmt npm:@kjanat/fmt actionlint
+
+      - run: actionlint
 
       - run: make build.spectest
 
       - run: make check
 
   test:
-    name: ${{ matrix.platform.arch }}, ${{ matrix.platform.os }}, Go-${{ matrix.go-version }}
+    name: ${{ matrix.platform.arch }}, ${{ matrix.platform.os }}
     runs-on: ${{ matrix.platform.os }}
     strategy:
       fail-fast: false # don't fail fast as sometimes failures are arch/OS specific
-      matrix: # Use versions consistent with wazero's Go support policy.
+      matrix:
         platform:
           - os: ubuntu-26.04
             arch: amd64
@@ -76,15 +61,28 @@ jobs:
             arch: amd64
           - os: macos-26
             arch: arm64
-        go-version:
-          - "1.27" # Floor Go version of wazero
 
     steps:
       - uses: actions/checkout@v7
-
-      - uses: actions/setup-go@v7
         with:
-          go-version: ${{ matrix.go-version }}
+          persist-credentials: false
+
+      - uses: kjanat/mise-action@v6
+        with:
+          install_args: go
+
+      - name: Find Go cache paths
+        id: go-cache
+        run: |
+          echo "modules=$(go env GOMODCACHE)" >> "$GITHUB_OUTPUT"
+          echo "build=$(go env GOCACHE)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ${{ steps.go-cache.outputs.modules }}
+            ${{ steps.go-cache.outputs.build }}
+          key: go-test-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', '**/go.mod', '**/go.sum') }}
 
       # Ensure the pagefile is large enough to execute tests like TestStore_hammer_close on Windows.
       - name: configure Pagefile
@@ -105,18 +103,18 @@ jobs:
 
       - name: "Upload coverage report" # only on master push and only once (not per OS)
         if: github.event_name == 'push' && github.ref == 'refs/heads/master' && runner.os == 'Linux'
-        env:
-          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
-        run: bash <(curl -s https://codecov.io/bash)
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          files: coverage.txt
+          disable_search: true
+          token: ${{ secrets.CODECOV_TOKEN }}
 
   test_scratch:
-    name: ${{ matrix.platform.arch }}, Linux (scratch), Go-${{ matrix.go-version }}${{ matrix.platform.no_prot_exec && ', no-prot-exec' }}
+    name: ${{ matrix.platform.arch }}, Linux (scratch)${{ matrix.platform.no_prot_exec && ', no-prot-exec' }}
     runs-on: ${{ matrix.platform.os }}
     strategy:
       fail-fast: false # don't fail fast as sometimes failures are arch/OS specific
-      matrix: # Use versions consistent with wazero's Go support policy.
-        go-version:
-          - "1.27" # Floor Go version of wazero
+      matrix:
         platform:
           - os: ubuntu-26.04
             arch: amd64
@@ -128,10 +126,12 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
-
-      - uses: actions/setup-go@v7
         with:
-          go-version: ${{ matrix.go-version }}
+          persist-credentials: false
+
+      - uses: kjanat/mise-action@v6
+        with:
+          install_args: go
 
       - name: Build test binaries
         run: |
@@ -196,6 +196,12 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: kjanat/mise-action@v6
+        with:
+          install_args: go
 
       - name: Build test binaries
         run: |
@@ -240,6 +246,12 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: kjanat/mise-action@v6
+        with:
+          install_args: go
 
       - name: Build test binaries
         run: |
@@ -284,7 +296,7 @@ jobs:
     runs-on: ${{ matrix.platform.os }}
     strategy:
       fail-fast: false # don't fail fast as sometimes failures are arch/OS specific
-      matrix: # Use versions consistent with wazero's Go support policy.
+      matrix:
         platform:
           - os: ubuntu-26.04
             arch: amd64
@@ -293,31 +305,24 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
+      - uses: kjanat/mise-action@v6
         with:
-          go-version: ${{ env.GO_VERSION }}
+          install_args: go rust cargo:cargo-fuzz
 
       - uses: actions/cache@v6
-        id: cache
         with:
-          # Cache corpus and artifacts so that we don't start from scratch but rather with a meaningful corpus
-          # in the subsequent CI jobs.
           path: |
-            ~/.cargo
-            ~/.cache/go-build
-            ~/go/pkg/mod
-            ~/.rustup/toolchains/
             internal/integration_test/fuzz/target
             internal/integration_test/fuzz/fuzz/artifacts
             internal/integration_test/fuzz/fuzz/corpus
-          key: build-fuzz-${{ matrix.platform.os }}-${{ matrix.platform.arch }}-go-${{ env.GO_VERSION }}-${{ hashFiles('**/go.sum', 'Makefile', '**/Cargo.lock', '**/Cargo.toml', '**/*.rs') }}
+          key: fuzz-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', '**/go.mod', '**/go.sum', '**/Cargo.lock', '**/Cargo.toml') }}-${{ hashFiles('**/*.go', '**/*.rs') }}
+          restore-keys: |
+            fuzz-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', '**/go.mod', '**/go.sum', '**/Cargo.lock', '**/Cargo.toml') }}-
 
-      - run: cargo install cargo-fuzz
-        if: steps.cache.outputs.cache-hit != 'true'
       # Run fuzzing only for a minute, not a full-length intensive one, but 60 seconds seems enough to find minor "front-end"
       # bugs which might exist in binary parser, validation, or instantiation phase while not pressuring CI jobs.
       - run: make fuzz fuzz_timeout_seconds=60
-        if: ${{ github.event_name  == 'pull_request' }}
+        if: github.event_name != 'push'
       # Run a bit longer on master branch push!
       - run: make fuzz fuzz_timeout_seconds=180
         if: ${{ github.event_name  == 'push' }}

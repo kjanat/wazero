@@ -10,9 +10,6 @@ on:
     branches: [master]
     tags: "v[0-9]+.[0-9]+.[0-9]+**" # Ex. v0.2.0 v0.2.1-rc2
 
-env: # Update this prior to requiring a higher minor version in go.mod
-  GO_VERSION: "1.27"
-
 defaults:
   run: # use bash for all operating systems unless overridden
     shell: bash
@@ -34,18 +31,12 @@ jobs:
       VERSION: ${{ steps.dist.outputs.VERSION }}
     steps:
       - uses: actions/checkout@v7
-
-      - uses: actions/setup-go@v7
         with:
-          cache: false
-          go-version: ${{ env.GO_VERSION }}
+          persist-credentials: false
 
-      - uses: actions/cache@v6
+      - uses: kjanat/mise-action@v6
         with:
-          path: |
-            ~/go/pkg/mod
-            ~/go/bin
-          key: pre-release-check-${{ runner.os }}-go-${{ env.GO_VERSION }}-${{ hashFiles('**/go.sum', 'Makefile') }}
+          install_args: go
 
       - name: Make artifacts
         id: dist
@@ -57,7 +48,7 @@ jobs:
           echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
         shell: bash
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - uses: actions/upload-artifact@v7
         with:
           name: release-artifacts
           path: dist/
@@ -78,8 +69,10 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/download-artifact@v8
         with:
           name: release-artifacts
           path: dist/
@@ -95,7 +88,7 @@ jobs:
         # Check if the version was correctly inserted with VERSION variable
         if: runner.os == 'macOS'
         run: |
-          tar xf "dist/wazero_${VERSION}_darwin_amd64.tar.gz"
+          tar xf "dist/wazero_${VERSION}_darwin_arm64.tar.gz"
           ./wazero version | grep "$VERSION"
 
       # This only checks the installer when built on Windows as it is simpler than switching OS.
@@ -122,7 +115,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/download-artifact@v8
         with:
           name: release-artifacts
           path: dist/
