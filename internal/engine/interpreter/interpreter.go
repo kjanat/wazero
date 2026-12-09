@@ -4185,6 +4185,14 @@ func (ce *callEngine) callNativeFunc(ctx context.Context, m *wasm.ModuleInstance
 			timeout := int64(ce.popValue())
 			exp := ce.popValue()
 			offset := ce.popMemoryOffset(op)
+			width := uint32(4)
+			if unsignedType(op.B1) == unsignedTypeI64 {
+				width = 8
+			}
+			checkAtomicAlignment(memoryInst, offset, width)
+			if uint64(offset)+uint64(width) > uint64(len(memoryInst.Buffer)) {
+				panic(wasmruntime.ErrRuntimeOutOfBoundsMemoryAccess)
+			}
 			// Runtime instead of validation error because the spec intends to allow binaries to include
 			// such instructions as long as they are not executed.
 			if !memoryInst.Shared {
@@ -4193,10 +4201,6 @@ func (ce *callEngine) callNativeFunc(ctx context.Context, m *wasm.ModuleInstance
 
 			switch unsignedType(op.B1) {
 			case unsignedTypeI32:
-				checkAtomicAlignment(memoryInst, offset, 4)
-				if int(offset) > len(memoryInst.Buffer)-4 {
-					panic(wasmruntime.ErrRuntimeOutOfBoundsMemoryAccess)
-				}
 				ce.pushValue(memoryInst.Wait32(offset, uint32(exp), timeout, func(mem *wasm.MemoryInstance, offset uint32) uint32 {
 					mem.Mux.Lock()
 					defer mem.Mux.Unlock()
@@ -4204,10 +4208,6 @@ func (ce *callEngine) callNativeFunc(ctx context.Context, m *wasm.ModuleInstance
 					return value
 				}))
 			case unsignedTypeI64:
-				checkAtomicAlignment(memoryInst, offset, 8)
-				if int(offset) > len(memoryInst.Buffer)-8 {
-					panic(wasmruntime.ErrRuntimeOutOfBoundsMemoryAccess)
-				}
 				ce.pushValue(memoryInst.Wait64(offset, exp, timeout, func(mem *wasm.MemoryInstance, offset uint32) uint64 {
 					mem.Mux.Lock()
 					defer mem.Mux.Unlock()
