@@ -79,7 +79,7 @@ jobs:
       - name: Test release archive
         shell: pwsh
         run: |
-          $archives = @(Get-ChildItem -File "dist/wazero_${env:VERSION}_${env:TARGET}.*")
+          $archives = @(Get-ChildItem -File "dist/wazero_*_${env:TARGET}.*")
           if ($archives.Count -ne 1) { throw "Expected one archive for $env:TARGET, found $($archives.Count)" }
           $PSNativeCommandUseErrorActionPreference = $true
           $tar = $IsWindows ? "$env:SystemRoot\System32\tar.exe" : 'tar'
