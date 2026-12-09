@@ -1,28 +1,28 @@
 [tools]  # tombi: format.rules.table-keys-order = "ascending"
 actionlint-kjanat = "1.17.1" # renovate: datasource=github-releases depName=kjanat/actionlint
-asmfmt        = "1.3.2"  # renovate: datasource=go depName=github.com/klauspost/asmfmt
-binaryen      = { version = "134.a", version_prefix = "version_", strip_components = 1, bin_path = "bin" } # renovate: datasource=github-releases depName=WebAssembly/binaryen
-cargo-fuzz    = "0.13.2" # renovate: datasource=crate depName=cargo-fuzz
-emsdk         = "7.0.4" # renovate: datasource=github-tags depName=emscripten-core/emsdk
-gofumpt       = "0.12.0"
-golangci-lint = "2.15.0"
-gosimports    = "0.3.8" # renovate: datasource=go depName=github.com/rinchsan/gosimports
-kfmt          = "0.65.0" # renovate: datasource=npm depName=@kjanat/fmt
-node          = "26"
-python        = "3.15.2"
-rust          = { version = "1.100.1", profile = "minimal", targets = ["wasm32-unknown-unknown", "wasm32-wasip1"] }
-tinygo        = "0.45.0"
-wabt          = { version = "1.0.42", version_prefix = "", strip_components = 1, bin_path = "bin" } # renovate: datasource=github-releases depName=WebAssembly/wabt
-wasm-tools    = "1.264.0"
+asmfmt            = "1.3.2"  # renovate: datasource=go depName=github.com/klauspost/asmfmt
+binaryen          = { version = "134.a", version_prefix = "version_", strip_components = 1, bin_path = "bin" } # renovate: datasource=github-releases depName=WebAssembly/binaryen
+cargo-fuzz        = "0.13.2" # renovate: datasource=crate depName=cargo-fuzz
+emsdk             = "7.0.4" # renovate: datasource=github-tags depName=emscripten-core/emsdk
+gofumpt           = "0.12.0"
+golangci-lint     = "2.15.0"
+gosimports        = "0.3.8" # renovate: datasource=go depName=github.com/rinchsan/gosimports
+kfmt              = "0.65.0" # renovate: datasource=npm depName=@kjanat/fmt
+node              = "26"
+python            = "3.15.2"
+rust              = { version = "1.100.1", profile = "minimal", targets = ["wasm32-unknown-unknown", "wasm32-wasip1"] }
+tinygo            = "0.45.0"
+wabt              = { version = "1.0.42", version_prefix = "", strip_components = 1, bin_path = "bin" } # renovate: datasource=github-releases depName=WebAssembly/wabt
+wasm-tools        = "1.264.0"
 
 [tool_alias]  # tombi: format.rules.table-keys-order = "ascending"
 actionlint-kjanat = "github:kjanat/actionlint"
-asmfmt     = "go:github.com/klauspost/asmfmt/cmd/asmfmt"
-binaryen   = "github:WebAssembly/binaryen"
-cargo-fuzz = "cargo:cargo-fuzz"
-gosimports = "go:github.com/rinchsan/gosimports/cmd/gosimports"
-kfmt       = "npm:@kjanat/fmt"
-wabt       = "github:WebAssembly/wabt"
+asmfmt            = "go:github.com/klauspost/asmfmt/cmd/asmfmt"
+binaryen          = "github:WebAssembly/binaryen"
+cargo-fuzz        = "cargo:cargo-fuzz"
+gosimports        = "go:github.com/rinchsan/gosimports/cmd/gosimports"
+kfmt              = "npm:@kjanat/fmt[trust_policy_excludes=*,minimum_release_age=0s,allow_low_downloads=true,auto_update=true]"
+wabt              = "github:WebAssembly/wabt"
 
 [settings]  # tombi: format.rules.table-keys-order = "ascending"
 experimental                        = true
