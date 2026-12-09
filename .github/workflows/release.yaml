@@ -60,8 +60,8 @@ jobs:
     name: Pre-release test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     env:
-      VERSION: ${{ needs.pre_release.outputs.VERSION }}
-      TARGET: ${{ matrix.target }}
+      ${{ insert }}: ${{ needs.pre_release.outputs }}
+      ${{ insert }}: ${{ matrix }}
     strategy:
       fail-fast: false
       matrix:
@@ -77,10 +77,9 @@ jobs:
           path: dist/
 
       - name: Test release archive
-        env:
-          TAR: ${{ runner.os == 'Windows' && 'C:/Windows/System32/tar.exe' || 'tar' }}
+        env: { TAR: "${{ case(runner.os == 'Windows', 'C:/Windows/System32/tar.exe', 'tar') }}" }
         run: |
-          "${TAR}" -xf dist/wazero_*_"${TARGET}".*
+          "${TAR}" -xf dist/wazero_*_"${target}".*
           ./wazero version | grep -Fx -- "${VERSION}"
 
   # Triggers only on the tag creation.
@@ -106,13 +105,11 @@ jobs:
       - name: Get Beepboop publication token
         id: beepboop
         uses: kjanat/beepboop/actions/token@v1
-        with:
-          permission-contents: write
+        with: { permission-contents: write }
       - name: Create draft release
         run: |
           ls dist
           tag="${GITHUB_REF#refs/tags/}"
           ./.github/workflows/release_notes.sh "${tag}" > release-notes.txt
           gh release create "${tag}" --draft --notes-file release-notes.txt --title "${tag}" ./dist/*
-        env:
-          GH_TOKEN: ${{ steps.beepboop.outputs.token }}
+        env: { GH_TOKEN: "${{ steps.beepboop.outputs.token }}" }
