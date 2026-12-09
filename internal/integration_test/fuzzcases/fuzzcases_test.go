@@ -1084,3 +1084,17 @@ func Test2260(t *testing.T) {
 	}
 	nodiff.RequireNoDiffT(t, getWasmBinary(t, "2260"), false, false)
 }
+
+func Test26a(t *testing.T) {
+	if !platform.CompilerSupported() {
+		return
+	}
+	nodiff.RequireNoDiffT(t, getWasmBinary(t, "26a"), true, true)
+}
+
+func Test26b(t *testing.T) {
+	if !platform.CompilerSupported() {
+		return
+	}
+	nodiff.RequireNoDiffT(t, getWasmBinary(t, "26b"), true, true)
+}
