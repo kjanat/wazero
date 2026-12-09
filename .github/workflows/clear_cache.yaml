@@ -16,10 +16,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          ids="$(gh api --paginate --method GET "repos/${GITHUB_REPOSITORY}/actions/caches" \
-            -f ref="refs/pull/${PR_NUMBER}/merge" -F per_page=100 --jq '.actions_caches[].id')"
-          while IFS= read -r id; do
-            [[ -n "${id}" ]] || continue
-            gh api --method DELETE "repos/${GITHUB_REPOSITORY}/actions/caches/${id}"
-          done <<< "${ids}"
+        run: gh cache delete --all --ref "refs/pull/${PR_NUMBER}/merge" --succeed-on-no-caches --repo "${GITHUB_REPOSITORY}"
