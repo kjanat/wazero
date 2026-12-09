@@ -39,7 +39,7 @@ jobs:
 
       - uses: kjanat/mise-action@v6
         with:
-          install_args: go node python tinygo rust emsdk
+          install_args: go node python tinygo rust
 
       - name: Read Zig version
         id: zig-config
@@ -55,7 +55,7 @@ jobs:
         run: make build.examples.tinygo
 
       - name: Build AssemblyScript examples
-        run: PATH="$(mise where node)/bin:${PATH}" make build.examples.as
+        run: make build.examples.as
 
       - name: Build zig-cc examples
         run: make build.examples.zig-cc
@@ -65,6 +65,10 @@ jobs:
 
       - name: Build Zig examples
         run: make build.examples.zig
+
+      - uses: kjanat/mise-action@v6
+        with:
+          install_args: emsdk
 
       - name: Build Emscripten examples
         run: make build.examples.emscripten

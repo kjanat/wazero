@@ -1,5 +1,5 @@
 [tools]  # tombi: format.rules.table-keys-order = "ascending"
-actionlint    = "1.17.1" # renovate: datasource=github-releases depName=kjanat/actionlint
+actionlint-kjanat = "1.17.1" # renovate: datasource=github-releases depName=kjanat/actionlint
 asmfmt        = "1.3.2"  # renovate: datasource=go depName=github.com/klauspost/asmfmt
 binaryen      = { version = "134.a", version_prefix = "version_", strip_components = 1, bin_path = "bin" } # renovate: datasource=github-releases depName=WebAssembly/binaryen
 cargo-fuzz    = "0.13.2" # renovate: datasource=crate depName=cargo-fuzz
@@ -18,7 +18,7 @@ zig           = "0.13.0"
 zig-stdlib    = "0.11.0"
 
 [tool_alias]  # tombi: format.rules.table-keys-order = "ascending"
-actionlint = "github:kjanat/actionlint"
+actionlint-kjanat = "github:kjanat/actionlint"
 asmfmt     = "go:github.com/klauspost/asmfmt/cmd/asmfmt"
 binaryen   = "github:WebAssembly/binaryen"
 cargo-fuzz = "cargo:cargo-fuzz"

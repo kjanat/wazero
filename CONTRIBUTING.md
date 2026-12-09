@@ -11,8 +11,8 @@ fixture builds on Linux, run `mise install` first, then
 `mise exec -- make build.spectest check`.
 
 The Zig stdlib fixture still uses Zig 0.11, with its source tree, and the example
-builds use the newer `zig` entry. Update the source archive checksum in
-the integration workflow if you intentionally change the stdlib Zig version.
+builds use the newer `zig` entry. CI checks out the matching stdlib source
+tag because the compiler archive omits some test cases and fixtures.
 
 ## Coding Style
 

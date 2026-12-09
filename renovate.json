@@ -51,12 +51,6 @@
       "automerge": true
     },
     {
-      "description": "Track the actionlint fork via the alias annotation, not the upstream registry entry",
-      "matchManagers": ["mise"],
-      "matchPackageNames": ["rhysd/actionlint"],
-      "enabled": false
-    },
-    {
       "description": "Keep GitHub-owned actions and mise-action on rolling release tags",
       "matchManagers": ["github-actions"],
       "matchPackageNames": ["/^actions\\//", "kjanat/mise-action"],
