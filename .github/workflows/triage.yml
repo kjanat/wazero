@@ -7,8 +7,8 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: Issue or pull request number
-        required: true
+        description: Issues or pull requests to triage. Empty triages every unlabeled one.
+        required: false
         type: string
 
 concurrency:
@@ -28,3 +28,4 @@ jobs:
         with:
           ${{ insert }}: ${{ inputs }}
           typesafe-api-key: ${{ secrets.TYPESAFE_API_KEY }}
+
