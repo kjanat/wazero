@@ -279,7 +279,7 @@ jobs:
     strategy:
       fail-fast: false # don't fail fast as sometimes failures are arch/OS specific
       matrix: { platform: [*ubuntu, *macos] }
-    timeout-minutes: 15
+    timeout-minutes: ${{ case(matrix.platform.os == 'macos-26', 20, 15) }}
     cancel-timeout-minutes: 1
     steps:
       - uses: actions/checkout@v7
