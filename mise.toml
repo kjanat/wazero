@@ -2,7 +2,7 @@
 asmfmt            = "1.3.2"  # renovate: datasource=go depName=github.com/klauspost/asmfmt
 binaryen          = { version = "134.a", version_prefix = "version_", strip_components = 1, bin_path = "bin" } # renovate: datasource=github-releases depName=WebAssembly/binaryen
 cargo-fuzz        = "0.13.2" # renovate: datasource=crate depName=cargo-fuzz
-emsdk             = "7.0.4" # renovate: datasource=github-tags depName=emscripten-core/emsdk
+emsdk             = "7.0.5" # renovate: datasource=github-tags depName=emscripten-core/emsdk
 gofumpt           = "0.12.0"
 golangci-lint     = "2.16.0"
 gosimports        = "0.3.8" # renovate: datasource=go depName=github.com/rinchsan/gosimports
