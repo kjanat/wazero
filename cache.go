@@ -23,7 +23,8 @@ import (
 //   - This is an interface for decoupling, not third-party implementations.
 //     All implementations are in wazero.
 //   - Instances of this can be reused across multiple runtimes, if configured
-//     via RuntimeConfig.
+//     via RuntimeConfig. Interpreter runtimes with different core feature sets
+//     use separate engines and in-memory compilation results.
 //   - The cache check happens before the compilation, so if multiple Goroutines are
 //     trying to compile the same module simultaneously, it is possible that they
 //     all compile the module. The design here is that the lock isn't held for the action "Compile"
@@ -59,27 +60,47 @@ func NewCompilationCacheWithDir(dirname string) (CompilationCache, error) {
 	return c, err
 }
 
-// cache implements Cache interface.
+// A cached engine lives until the cache is closed, not until a runtime is closed.
 type cache struct {
-	// eng is the engine for this cache. If the cache is configured, the engine is shared across multiple instances of
-	// Runtime, and its lifetime is not bound to them. Instead, the engine is alive until Cache.Close is called.
-	engs      [engineKindCount]wasm.Engine
+	mu        sync.Mutex
+	engines   map[cacheEngineKey]wasm.Engine
 	fileCache filecache.Cache
-	initOnces [engineKindCount]sync.Once
+}
+
+type cacheEngineKey struct {
+	kind     engineKind
+	features api.CoreFeatures
 }
 
 func (c *cache) initEngine(ek engineKind, ne newEngine, ctx context.Context, features api.CoreFeatures) wasm.Engine {
-	c.initOnces[ek].Do(func() { c.engs[ek] = ne(ctx, features, c.fileCache) })
-	return c.engs[ek]
+	key := cacheEngineKey{kind: ek}
+	// The interpreter reads its configured features during compilation.
+	// The compiler works from an already validated module and ignores this setting.
+	if ek == engineKindInterpreter {
+		key.features = features
+	}
+
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if engine := c.engines[key]; engine != nil {
+		return engine
+	}
+	if c.engines == nil {
+		c.engines = make(map[cacheEngineKey]wasm.Engine)
+	}
+	engine := ne(ctx, features, c.fileCache)
+	c.engines[key] = engine
+	return engine
 }
 
 // Close implements the same method on the Cache interface.
-func (c *cache) Close(_ context.Context) (err error) {
-	for _, eng := range c.engs {
-		if eng != nil {
-			if err = eng.Close(); err != nil {
-				return err
-			}
+func (c *cache) Close(_ context.Context) error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	var err error
+	for _, engine := range c.engines {
+		if closeErr := engine.Close(); closeErr != nil {
+			err = errors.Join(err, closeErr)
 		}
 	}
 	return err
