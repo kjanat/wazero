@@ -52,7 +52,7 @@ func (m mockMachine) CompileGoFunctionTrampoline(wazevoapi.ExitCode, *ssa.Signat
 }
 
 // Encode implements Machine.Encode.
-func (m mockMachine) Encode(context.Context) (err error) { return }
+func (m mockMachine) Encode(context.Context) (err error) { return err }
 
 // ResolveRelocations implements Machine.ResolveRelocations.
 func (m mockMachine) ResolveRelocations([]int, int, []byte, []RelocationInfo, []int) {}

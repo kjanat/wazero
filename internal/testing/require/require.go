@@ -225,7 +225,7 @@ func isNil(object any) (isNil bool) {
 	}()
 
 	isNil = v.IsNil()
-	return
+	return isNil
 }
 
 // NotSame fails if the inputs point to the same object.
@@ -250,7 +250,7 @@ func CapturePanic(panics func()) (err error) {
 		}
 	}()
 	panics()
-	return
+	return err
 }
 
 // Same fails if the inputs don't point to the same object.
@@ -366,11 +366,11 @@ func failStack() (fs []string) {
 		// Stop the stack when we get to a test. Strip off any leading package name first!
 		if dot := strings.Index(name, "."); dot > 0 {
 			if isTest(name[dot+1:]) {
-				return
+				return fs
 			}
 		}
 	}
-	return
+	return fs
 }
 
 var testPrefixes = []string{"Test", "Benchmark", "Example"}

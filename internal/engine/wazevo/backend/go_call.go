@@ -23,5 +23,5 @@ func GoFunctionCallRequiredStackSize(sig *ssa.Signature, argBegin int) (ret, ret
 	retUnaligned = ret
 	// Align to 16 bytes.
 	ret = (ret + 15) &^ 15
-	return
+	return ret, retUnaligned
 }

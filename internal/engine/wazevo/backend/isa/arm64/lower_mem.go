@@ -145,7 +145,7 @@ func (a addressMode) format(dstSizeBits byte) (ret string) {
 	case addressModeKindResultStackSpace:
 		ret = fmt.Sprintf("[#ret_space, #%#x]", a.imm)
 	}
-	return
+	return ret
 }
 
 func addressModePreOrPostIndex(m *machine, rn regalloc.VReg, imm int64, preIndex bool) *addressMode {
@@ -189,7 +189,7 @@ func (a addressMode) sizeInBitsToShiftAmount(sizeInBits byte) (lsl byte) {
 	case 64:
 		lsl = 3
 	}
-	return
+	return lsl
 }
 
 func extLoadSignSize(op ssa.Opcode) (size byte, signed bool) {
@@ -209,7 +209,7 @@ func extLoadSignSize(op ssa.Opcode) (size byte, signed bool) {
 	default:
 		panic("BUG")
 	}
-	return
+	return size, signed
 }
 
 func (m *machine) lowerExtLoad(op ssa.Opcode, ptr ssa.Value, offset uint32, ret regalloc.VReg) {
@@ -351,7 +351,7 @@ func (m *machine) lowerToAddressModeFromAddends(a32s *wazevoapi.Queue[addend32],
 		baseReg = m.addRegToReg64Ext(baseReg, a32.r, a32.ext) // baseReg += (a32 extended to 64-bit)
 	}
 	amode.rn = baseReg
-	return
+	return amode
 }
 
 var addendsMatchOpcodes = [4]ssa.Opcode{ssa.OpcodeUExtend, ssa.OpcodeSExtend, ssa.OpcodeIadd, ssa.OpcodeIconst}
@@ -431,7 +431,7 @@ func (m *machine) addConstToReg64(r regalloc.VReg, c int64) (rd regalloc.VReg) {
 		alu.asALU(aluOpAdd, rd, operandNR(r), operandNR(tmp), true)
 	}
 	m.insert(alu)
-	return
+	return rd
 }
 
 func (m *machine) addReg64ToReg64(rn, rm regalloc.VReg) (rd regalloc.VReg) {
@@ -439,7 +439,7 @@ func (m *machine) addReg64ToReg64(rn, rm regalloc.VReg) (rd regalloc.VReg) {
 	alu := m.allocateInstr()
 	alu.asALU(aluOpAdd, rd, operandNR(rn), operandNR(rm), true)
 	m.insert(alu)
-	return
+	return rd
 }
 
 func (m *machine) addRegToReg64Ext(rn, rm regalloc.VReg, ext extendOp) (rd regalloc.VReg) {
@@ -447,5 +447,5 @@ func (m *machine) addRegToReg64Ext(rn, rm regalloc.VReg, ext extendOp) (rd regal
 	alu := m.allocateInstr()
 	alu.asALU(aluOpAdd, rd, operandNR(rn), operandER(rm, ext, 64), true)
 	m.insert(alu)
-	return
+	return rd
 }

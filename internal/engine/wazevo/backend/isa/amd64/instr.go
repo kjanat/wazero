@@ -237,7 +237,8 @@ func (i *instruction) String() string {
 			formatVRegSized(src, true),
 			formatVRegSized(tmpGp, true),
 			formatVRegSized(tmpGp2, true),
-			formatVRegSized(tmpXmm, true), src64, dst64, sat)
+			formatVRegSized(tmpXmm, true), src64, dst64, sat,
+		)
 	case fcvtToUintSequence:
 		execCtx, src, tmpGp, tmpGp2, tmpXmm, tmpXmm2, src64, dst64, sat := i.fcvtToUintSequenceData()
 		return fmt.Sprintf(
@@ -247,7 +248,8 @@ func (i *instruction) String() string {
 			formatVRegSized(tmpGp, true),
 			formatVRegSized(tmpGp2, true),
 			formatVRegSized(tmpXmm, true),
-			formatVRegSized(tmpXmm2, true), src64, dst64, sat)
+			formatVRegSized(tmpXmm2, true), src64, dst64, sat,
+		)
 	case idivRemSequence:
 		execCtx, divisor, tmpGp, isDiv, signed, _64 := i.idivRemSequenceData()
 		return fmt.Sprintf("idivRemSequence execCtx=%s, divisor=%s, tmpGp=%s, isDiv=%v, signed=%v, _64=%v",
@@ -1143,7 +1145,7 @@ func (i *instruction) asJmpIf(cond cond, target operand) *instruction {
 
 // asJmpTableSequence is used to emit the jump table.
 // targetSliceIndex is the index of the target slice in machine.jmpTableTargets.
-func (i *instruction) asJmpTableSequence(targetSliceIndex int, targetCount int) *instruction {
+func (i *instruction) asJmpTableSequence(targetSliceIndex, targetCount int) *instruction {
 	i.kind = jmpTableIsland
 	i.u1 = uint64(targetSliceIndex)
 	i.u2 = uint64(targetCount)
@@ -1353,7 +1355,7 @@ func (i *instruction) asUD2() *instruction {
 	return i
 }
 
-func (i *instruction) asDiv(rn operand, signed bool, _64 bool) *instruction {
+func (i *instruction) asDiv(rn operand, signed, _64 bool) *instruction {
 	i.kind = div
 	i.op1 = rn
 	i.b1 = _64

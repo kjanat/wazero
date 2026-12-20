@@ -368,13 +368,13 @@ func (r *runtime) InstantiateModule(
 				if se.ExitCode() == 0 { // Don't err on success.
 					err = nil
 				}
-				return // Don't wrap an exit error
+				return mod, err // Don't wrap an exit error
 			}
 			err = fmt.Errorf("module[%s] function[%s] failed: %w", name, fn, err)
-			return
+			return mod, err
 		}
 	}
-	return
+	return mod, err
 }
 
 // Close implements api.Closer embedded in Runtime.

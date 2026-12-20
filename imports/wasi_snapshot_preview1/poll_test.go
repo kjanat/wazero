@@ -400,7 +400,8 @@ func Test_pollOneoff_Stdin(t *testing.T) {
 				fdReadSub,
 				clockNsSub(20*1000*1000),
 				// Illegal file fd with custom user data to recognize it in the event buffer.
-				fdReadSubFdWithUserData(100, []byte{0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77})),
+				fdReadSubFdWithUserData(100, []byte{0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77}),
+			),
 			stdin:         &sys.StdinFile{Reader: w},
 			expectedErrno: wasip1.ErrnoSuccess,
 			out:           128, // past in
@@ -841,7 +842,8 @@ func fdReadSubFdWithUserData(fd byte, userdata []byte) []byte {
 			0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
 			0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
 			0x0, 0x0, 0x0, 0x0, // pad to 32 bytes
-		})
+		},
+	)
 }
 
 // subscription for an EventTypeFdRead on stdin
@@ -879,7 +881,7 @@ func (neverReadyTtyStdinFile) Poll(flag experimentalsys.Pflag, timeoutMillis int
 	}
 	switch {
 	case timeoutMillis <= 0:
-		return
+		return ready, errno
 	}
 	time.Sleep(time.Duration(timeoutMillis) * time.Millisecond)
 	return false, 0

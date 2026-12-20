@@ -224,7 +224,7 @@ func (m *machine) getOperand_ER_SR_NR(def backend.SSAValueDefinition, mode extMo
 			extArg := m.getOperand_NR(m.compiler.ValueDefinition(extInstr.Arg()), extModeNone)
 			op = operandER(extArg.nr(), eop, innerExtToBits)
 			extInstr.MarkLowered()
-			return
+			return op
 		}
 
 		if innerExtToBits > modeBits {
@@ -243,7 +243,7 @@ func (m *machine) getOperand_ER_SR_NR(def backend.SSAValueDefinition, mode extMo
 			op = operandER(m.compiler.VRegOf(extInstr.Return()), eop, modeBits)
 			// Note that we failed to merge the inner extension instruction this case.
 		}
-		return
+		return op
 	}
 	return m.getOperand_SR_NR(def, mode)
 }

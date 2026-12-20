@@ -36,7 +36,7 @@ func sockAcceptFn(_ context.Context, mod api.Module, params []uint64) (errno sys
 	if connFD, errno = fsc.SockAccept(fd, nonblock); errno == 0 {
 		mem.WriteUint32Le(resultFd, uint32(connFD))
 	}
-	return
+	return errno
 }
 
 // sockRecv is the WASI function named SockRecvName which receives a

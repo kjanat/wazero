@@ -61,7 +61,7 @@ func NewHostModule(
 		m.ExportSection = make([]Export, 0, exportCount)
 		m.Exports = make(map[string]*Export, exportCount)
 		if err = addFuncs(m, exportNames, nameToHostFunc, enabledFeatures); err != nil {
-			return
+			return m, err
 		}
 	}
 
@@ -73,7 +73,7 @@ func NewHostModule(
 	// TODO: refactor engines so that we can properly cache compiled machine codes for host modules.
 	m.AssignModuleID([]byte(fmt.Sprintf("@@@@@@@@%p", m)), // @@@@@@@@ = any 8 bytes different from Wasm header.
 		nil, false)
-	return
+	return m, err
 }
 
 func addFuncs(

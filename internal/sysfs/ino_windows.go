@@ -16,7 +16,7 @@ func inoFromFileInfo(dirPath string, info fs.FileInfo) (ino sys.Inode, errno exp
 	if dirPath == "" {
 		// This is a FS.File backed implementation which doesn't have access to
 		// the original file path.
-		return
+		return ino, errno
 	}
 	// Ino is no not in Win32FileAttributeData
 	inoPath := path.Clean(path.Join(dirPath, info.Name()))
@@ -24,5 +24,5 @@ func inoFromFileInfo(dirPath string, info fs.FileInfo) (ino sys.Inode, errno exp
 	if st, errno = lstat(inoPath); errno == 0 {
 		ino = st.Ino
 	}
-	return
+	return ino, errno
 }

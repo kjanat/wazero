@@ -18,7 +18,7 @@ func decodeGlobal(r *bytes.Reader, enabledFeatures api.CoreFeatures, ret *wasm.G
 	}
 
 	err = decodeConstantExpression(r, enabledFeatures, &ret.Init)
-	return
+	return err
 }
 
 // decodeGlobalType returns the wasm.GlobalType decoded with the WebAssembly 1.0 (20191205) Binary Format.

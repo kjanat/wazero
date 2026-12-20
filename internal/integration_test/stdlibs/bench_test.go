@@ -30,14 +30,14 @@ func BenchmarkWasip1(b *testing.B) {
 
 type testCase struct {
 	name, dir    string
-	readTestCase func(fpath string, fname string) (_ []byte, c wazero.ModuleConfig, stdout, stderr *os.File, err error)
+	readTestCase func(fpath, fname string) (_ []byte, c wazero.ModuleConfig, stdout, stderr *os.File, err error)
 }
 
 var (
 	zigTestCase = testCase{
 		name: "zig",
 		dir:  "testdata/zig/",
-		readTestCase: func(fpath string, fname string) (_ []byte, c wazero.ModuleConfig, stdout, stderr *os.File, err error) {
+		readTestCase: func(fpath, fname string) (_ []byte, c wazero.ModuleConfig, stdout, stderr *os.File, err error) {
 			bin, err := os.ReadFile(fpath)
 			c, stdout, stderr = defaultModuleConfig()
 			c = c.WithFSConfig(wazero.NewFSConfig().WithDirMount(".", "/")).
@@ -48,7 +48,7 @@ var (
 	wasip1TestCase = testCase{
 		name: "wasip1",
 		dir:  "testdata/go/",
-		readTestCase: func(fpath string, fname string) (_ []byte, c wazero.ModuleConfig, stdout, stderr *os.File, err error) {
+		readTestCase: func(fpath, fname string) (_ []byte, c wazero.ModuleConfig, stdout, stderr *os.File, err error) {
 			if !strings.HasSuffix(fname, ".test") {
 				return nil, nil, nil, nil, nil
 			}
@@ -189,7 +189,7 @@ func defaultModuleConfig() (c wazero.ModuleConfig, stdout, stderr *os.File) {
 		// Some tests require Stdout and Stderr to be present.
 		WithStdout(stdout).
 		WithStderr(stderr)
-	return
+	return c, stdout, stderr
 }
 
 func requireZeroExitCode(b *testing.B, err error, stdout, stderr *os.File) {

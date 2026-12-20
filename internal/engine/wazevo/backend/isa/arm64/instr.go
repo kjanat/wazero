@@ -1520,7 +1520,7 @@ func (i *instruction) String() (str string) {
 	default:
 		panic(i.kind)
 	}
-	return
+	return str
 }
 
 func (i *instruction) asAdr(rd regalloc.VReg, offset int64) {
@@ -2500,7 +2500,7 @@ func (v vecArrangement) String() (ret string) {
 	default:
 		panic(v)
 	}
-	return
+	return ret
 }
 
 // vecIndex is the index of an element of a vector register

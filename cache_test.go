@@ -38,7 +38,8 @@ func TestCompilationCache(t *testing.T) {
 				wasm.ValueTypeI32, wasm.ValueTypeV128, wasm.ValueTypeI32, wasm.ValueTypeV128, wasm.ValueTypeI32, wasm.ValueTypeI32,
 				wasm.ValueTypeI32, wasm.ValueTypeV128, wasm.ValueTypeI32, wasm.ValueTypeV128, wasm.ValueTypeI32, wasm.ValueTypeI32,
 				wasm.ValueTypeI32, wasm.ValueTypeI32, wasm.ValueTypeI32, wasm.ValueTypeI32, wasm.ValueTypeI32, wasm.ValueTypeI32,
-			}}})
+			}}},
+		)
 		require.NoError(t, err)
 
 		eng := foo.store.Engine
@@ -85,7 +86,7 @@ func TestCompilationCache(t *testing.T) {
 	t.Run("host module", func(t *testing.T) {
 		foo, bar := getCacheSharedRuntimes(ctx, t)
 
-		goFn := func() (dummy uint32) { return }
+		goFn := func() (dummy uint32) { return dummy }
 		fooCompiled, err := foo.NewHostModuleBuilder("env").
 			NewFunctionBuilder().WithFunc(goFn).Export("go_fn").
 			Compile(testCtx)
@@ -184,7 +185,7 @@ func getCacheSharedRuntimes(ctx context.Context, t *testing.T) (foo, bar *runtim
 
 	// Make sure that two runtimes share the same cache instance.
 	require.Equal(t, foo.cache, bar.cache)
-	return
+	return foo, bar
 }
 
 func TestCache_ensuresFileCache(t *testing.T) {

@@ -57,7 +57,8 @@ func readSocket(h uintptr, buf []byte) (int, sys.Errno) {
 	// errno=0, and windows.ReadFile will return n=0 and errno=0 -- which indicates
 	// io.EOF.
 	if n, errno := wsaPoll(
-		[]pollFd{newPollFd(h, _POLLIN, 0)}, 0); !errors.Is(errno, sys.Errno(0)) {
+		[]pollFd{newPollFd(h, _POLLIN, 0)}, 0,
+	); !errors.Is(errno, sys.Errno(0)) {
 		return 0, sys.UnwrapOSError(errno)
 	} else if n <= 0 {
 		return 0, sys.EAGAIN
@@ -123,7 +124,8 @@ func peekNamedPipe(handle syscall.Handle) (uint32, syscall.Errno) {
 		0,                      // [in]            DWORD   nBufferSize,
 		0,                      // [out, optional] LPDWORD lpBytesRead
 		uintptr(totalBytesPtr), // [out, optional] LPDWORD lpTotalBytesAvail,
-		0)                      // [out, optional] LPDWORD lpBytesLeftThisMessage
+		0,
+	) // [out, optional] LPDWORD lpBytesLeftThisMessage
 	return totalBytesAvail, errno
 }
 

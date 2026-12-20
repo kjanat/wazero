@@ -38,7 +38,8 @@ func _poll(fds []pollFd, timeoutMillis int32) (n int, errno sys.Errno) {
 		uintptr(int(timeoutMillis)),
 		uintptr(unsafe.Pointer(nil)),
 		uintptr(unsafe.Pointer(nil)),
-		uintptr(unsafe.Pointer(nil)))
+		uintptr(unsafe.Pointer(nil)),
+	)
 	return int(n1), sys.UnwrapOSError(err)
 }
 

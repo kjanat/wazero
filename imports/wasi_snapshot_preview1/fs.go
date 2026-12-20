@@ -426,7 +426,7 @@ func getExtendedWasiFiletype(file experimentalsys.File, fm fs.FileMode) (ftype u
 			ftype = wasip1.FILETYPE_SOCKET_STREAM
 		}
 	}
-	return
+	return ftype
 }
 
 func getWasiFiletype(fm fs.FileMode) uint8 {
@@ -458,7 +458,7 @@ func writeFilestat(buf []byte, st *sysapi.Stat_t, ftype uint8) (errno experiment
 	le.PutUint64(buf[40:], uint64(st.Atim))
 	le.PutUint64(buf[48:], uint64(st.Mtim))
 	le.PutUint64(buf[56:], uint64(st.Ctim))
-	return
+	return errno
 }
 
 // fdFilestatSetSize is the WASI function named FdFilestatSetSizeName which
@@ -803,7 +803,7 @@ func fdReadOrPread(mod api.Module, params []uint64, isPread bool) experimentalsy
 	}
 }
 
-func readv(mem api.Memory, iovs uint32, iovsCount uint32, reader func(buf []byte) (nread int, errno experimentalsys.Errno)) (uint32, experimentalsys.Errno) {
+func readv(mem api.Memory, iovs, iovsCount uint32, reader func(buf []byte) (nread int, errno experimentalsys.Errno)) (uint32, experimentalsys.Errno) {
 	var nread uint32
 	iovsStop := iovsCount << 3 // iovsCount * 8
 	iovsBuf, ok := mem.Read(iovs, iovsStop)
@@ -988,7 +988,7 @@ func maxDirents(dirents []experimentalsys.Dirent, bufLen uint32) (bufToWrite uin
 		lenRemaining -= entryLen
 		bufToWrite += entryLen
 	}
-	return
+	return bufToWrite, direntCount, truncatedLen
 }
 
 // writeDirents writes the directory entries to the buffer, which is pre-sized
@@ -1283,7 +1283,7 @@ func fdWriteOrPwrite(mod api.Module, params []uint64, isPwrite bool) experimenta
 	return 0
 }
 
-func writev(mem api.Memory, iovs uint32, iovsCount uint32, writer func(buf []byte) (n int, errno experimentalsys.Errno)) (uint32, experimentalsys.Errno) {
+func writev(mem api.Memory, iovs, iovsCount uint32, writer func(buf []byte) (n int, errno experimentalsys.Errno)) (uint32, experimentalsys.Errno) {
 	var nwritten uint32
 	iovsStop := iovsCount << 3 // iovsCount * 8
 	iovsBuf, ok := mem.Read(iovs, iovsStop)
@@ -1762,7 +1762,7 @@ func openFlags(dirflags, oflags, fdflags uint16, rights uint32) (openFlags exper
 	default:
 		openFlags |= defaultMode
 	}
-	return
+	return openFlags
 }
 
 // pathReadlink is the WASI function named PathReadlinkName that reads the

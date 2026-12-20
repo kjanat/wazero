@@ -14,5 +14,5 @@ func encodeGlobal(g wasm.Global) (data []byte) {
 	}
 	data = []byte{g.Type.ValType.Kind(), mutable}
 	data = append(data, encodeConstantExpression(g.Init)...)
-	return
+	return data
 }

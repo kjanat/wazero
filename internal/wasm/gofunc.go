@@ -169,13 +169,13 @@ func parseGoReflectFunc(fn any) (params, results []ValueType, code Code, err err
 
 	if fnV.Kind() != reflect.Func {
 		err = fmt.Errorf("kind != func: %s", fnV.Kind().String())
-		return
+		return params, results, code, err
 	}
 
 	pk, kindErr := kind(p)
 	if kindErr != nil {
 		err = kindErr
-		return
+		return params, results, code, err
 	}
 
 	pOffset := 0
@@ -211,7 +211,7 @@ func parseGoReflectFunc(fn any) (params, results []ValueType, code Code, err err
 		} else {
 			err = fmt.Errorf("param[%d] is unsupported: %s", i+pOffset, pI.Kind())
 		}
-		return
+		return params, results, code, err
 	}
 
 	rCount := p.NumOut()
@@ -231,7 +231,7 @@ func parseGoReflectFunc(fn any) (params, results []ValueType, code Code, err err
 		} else {
 			err = fmt.Errorf("result[%d] is unsupported: %s", i, rI.Kind())
 		}
-		return
+		return params, results, code, err
 	}
 
 	code = Code{}
@@ -240,7 +240,7 @@ func parseGoReflectFunc(fn any) (params, results []ValueType, code Code, err err
 	} else {
 		code.GoFunc = &reflectGoFunction{pk: pk, fn: &fnV, params: params, results: results}
 	}
-	return
+	return params, results, code, err
 }
 
 func kind(p reflect.Type) (paramsKind, error) {

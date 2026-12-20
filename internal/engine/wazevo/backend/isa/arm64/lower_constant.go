@@ -13,7 +13,7 @@ func (m *machine) lowerConstant(instr *ssa.Instruction) (vr regalloc.VReg) {
 	vr = m.compiler.AllocateVReg(valType)
 	v := instr.ConstantVal()
 	m.insertLoadConstant(v, valType, vr)
-	return
+	return vr
 }
 
 // InsertLoadConstantBlockArg implements backend.Machine.
@@ -182,7 +182,7 @@ func const16bitAligned(v int64) (ret int) {
 			break
 		}
 	}
-	return
+	return ret
 }
 
 // load64bitConst loads a 64-bit constant into the register, following the same logic to decide how to load large 64-bit

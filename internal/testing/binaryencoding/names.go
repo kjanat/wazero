@@ -31,7 +31,7 @@ func EncodeNameSectionData(n *wasm.NameSection) (data []byte) {
 	if ld := encodeLocalNameData(n); len(ld) > 0 {
 		data = append(data, encodeNameSubsection(subsectionIDLocalNames, ld)...)
 	}
-	return
+	return data
 }
 
 // encodeFunctionNameData encodes the data for the function name subsection.

@@ -52,7 +52,7 @@ func (e *engine) Close() (err error) {
 	e.mux.Lock()
 	defer e.mux.Unlock()
 	clear(e.compiledFunctions)
-	return
+	return err
 }
 
 // CompiledModuleCount implements the same method as documented on wasm.Engine.
@@ -101,7 +101,7 @@ func (e *engine) getCompiledFunctions(module *wasm.Module, increaseRefCount bool
 			cf.refCount++
 		}
 	}
-	return
+	return fs, ok
 }
 
 // moduleEngine implements wasm.ModuleEngine
@@ -294,7 +294,7 @@ func (ce *callEngine) popValue() (v uint64) {
 	stackTopIndex := len(ce.stack) - 1
 	v = ce.stack[stackTopIndex]
 	ce.stack = ce.stack[:stackTopIndex]
-	return
+	return v
 }
 
 func (ce *callEngine) popValues(v []uint64) {
@@ -338,7 +338,7 @@ func (ce *callEngine) popFrame() (frame *callFrame) {
 	oneLess := len(ce.frames) - 1
 	frame = ce.frames[oneLess]
 	ce.frames = ce.frames[:oneLess]
-	return
+	return frame
 }
 
 type callFrame struct {
@@ -843,7 +843,7 @@ func (ce *callEngine) recoverOnCall(ctx context.Context, m *wasm.ModuleInstance,
 
 	// Allows the reuse of CallEngine.
 	ce.stack, ce.frames = ce.stack[:0], ce.frames[:0]
-	return
+	return err
 }
 
 func (ce *callEngine) callFunction(ctx context.Context, m *wasm.ModuleInstance, f *function) {

@@ -57,7 +57,8 @@ func (m *machine) CompileGoFunctionTrampoline(exitCode wazevoapi.ExitCode, sig *
 		moduleCtrPtr := rbxVReg // Module context is always the second argument.
 		mem := m.newAmodeImmReg(
 			wazevoapi.ExecutionContextOffsetGoFunctionCallCalleeModuleContextOpaque.U32(),
-			execCtrPtr)
+			execCtrPtr,
+		)
 		store := m.allocateInstr().asMovRM(moduleCtrPtr, newOperandMem(mem), 8)
 		cur = linkInstr(cur, store)
 	}
@@ -419,7 +420,8 @@ func (m *machine) insertStackBoundsCheck(requiredStackSize int64, cur *instructi
 	cur = linkInstr(cur, m.allocateInstr().asPop64(r15VReg))
 	// Call the Go function to grow the stack.
 	cur = linkInstr(cur, m.allocateInstr().asCallIndirect(newOperandMem(m.newAmodeImmReg(
-		wazevoapi.ExecutionContextOffsetStackGrowCallTrampolineAddress.U32(), raxVReg)), nil))
+		wazevoapi.ExecutionContextOffsetStackGrowCallTrampolineAddress.U32(), raxVReg,
+	)), nil))
 	// Jump to the continuation.
 	jmpToCont := m.allocateInstr()
 	cur = linkInstr(cur, jmpToCont)

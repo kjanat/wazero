@@ -18,7 +18,7 @@ import (
 //
 // Note: the returned api.Function is always valid, i.e. not nil, if this returns without panic.
 func LookupFunction(
-	module api.Module, tableIndex uint32, tableOffset uint32,
+	module api.Module, tableIndex, tableOffset uint32,
 	expectedParamTypes, expectedResultTypes []api.ValueType,
 ) api.Function {
 	m := module.(*wasm.ModuleInstance)

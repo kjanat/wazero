@@ -80,7 +80,7 @@ insert:
 // Lookup returns the item associated with the given key (may be nil).
 func (t *Table[Key, Item]) Lookup(key Key) (item Item, found bool) {
 	if key < 0 { // invalid key
-		return
+		return item, found
 	}
 	if i := int(key); i >= 0 && i < len(t.items) {
 		index := uint(key) / 64
@@ -89,7 +89,7 @@ func (t *Table[Key, Item]) Lookup(key Key) (item Item, found bool) {
 			item, found = t.items[i], true
 		}
 	}
-	return
+	return item, found
 }
 
 // InsertAt inserts the given `item` at the item descriptor `key`. This returns

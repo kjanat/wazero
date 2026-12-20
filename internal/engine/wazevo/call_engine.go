@@ -237,7 +237,7 @@ func (c *callEngine) addFrame(builder wasmdebug.ErrorBuilder, addr uintptr) (def
 			listener = cm.listeners[index]
 		}
 	}
-	return
+	return def, listener
 }
 
 // CallWithStack implements api.Function.
@@ -733,18 +733,18 @@ func (c *callEngine) callerModuleInstance() *wasm.ModuleInstance {
 
 const callStackCeiling = uintptr(50000000) // in uint64 (8 bytes) == 400000000 bytes in total == 400mb.
 
-func (c *callEngine) growStackWithGuarded() (newSP uintptr, newFP uintptr, err error) {
+func (c *callEngine) growStackWithGuarded() (newSP, newFP uintptr, err error) {
 	if wazevoapi.StackGuardCheckEnabled {
 		wazevoapi.CheckStackGuardPage(c.stack)
 	}
 	newSP, newFP, err = c.growStack()
 	if err != nil {
-		return
+		return newSP, newFP, err
 	}
 	if wazevoapi.StackGuardCheckEnabled {
 		c.execCtx.stackBottomPtr = &c.stack[wazevoapi.StackGuardCheckGuardPageSize]
 	}
-	return
+	return newSP, newFP, err
 }
 
 // growStack grows the stack, and returns the new stack pointer.
@@ -752,13 +752,13 @@ func (c *callEngine) growStack() (newSP, newFP uintptr, err error) {
 	currentLen := uintptr(len(c.stack))
 	if callStackCeiling < currentLen {
 		err = wasmruntime.ErrRuntimeStackOverflow
-		return
+		return newSP, newFP, err
 	}
 
 	newLen := 2*currentLen + c.execCtx.stackGrowRequiredSize + 16 // Stack might be aligned to 16 bytes, so add 16 bytes just in case.
 	newSP, newFP, c.stackTop, c.stack = c.cloneStack(newLen)
 	c.execCtx.stackBottomPtr = &c.stack[0]
-	return
+	return newSP, newFP, err
 }
 
 func (c *callEngine) cloneStack(l uintptr) (newSP, newFP, newTop uintptr, newStack []byte) {
@@ -787,7 +787,7 @@ func (c *callEngine) cloneStack(l uintptr) (newSP, newFP, newTop uintptr, newSta
 		sh.Cap = int(relSp)
 	}
 	copy(newStackAligned, prevStackAligned)
-	return
+	return newSP, newFP, newTop, newStack
 }
 
 func (c *callEngine) stackIterator(onHostCall bool) experimental.StackIterator {

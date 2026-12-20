@@ -110,22 +110,22 @@ func _poll(fds []pollFd, timeoutMillis int32) (n int, errno sys.Errno) {
 func peekAll(pipes, sockets []pollFd) (npipes, nsockets int, errno sys.Errno) {
 	npipes, errno = peekPipes(pipes)
 	if errno != 0 {
-		return
+		return npipes, nsockets, errno
 	}
 
 	// Invoke wsaPoll with a 0-timeout to avoid blocking.
 	// Timeouts are handled in pollWithContext instead.
 	nsockets, errno = wsaPoll(sockets, 0)
 	if errno != 0 {
-		return
+		return npipes, nsockets, errno
 	}
 
 	count := npipes + nsockets
 	if count > 0 {
-		return
+		return npipes, nsockets, errno
 	}
 
-	return
+	return npipes, nsockets, errno
 }
 
 func peekPipes(fds []pollFd) (n int, errno sys.Errno) {
@@ -138,7 +138,7 @@ func peekPipes(fds []pollFd) (n int, errno sys.Errno) {
 			n++
 		}
 	}
-	return
+	return n, errno
 }
 
 // wsaPoll is the WSAPoll function from winsock2.
@@ -151,13 +151,14 @@ func wsaPoll(fds []pollFd, timeout int) (n int, errno sys.Errno) {
 			procWSAPoll.Addr(),
 			uintptr(unsafe.Pointer(sockptr)),
 			uintptr(len(fds)),
-			uintptr(timeout))
+			uintptr(timeout),
+		)
 		if e != 0 {
 			return -1, sys.UnwrapOSError(e)
 		}
 		n = int(ns)
 	}
-	return
+	return n, errno
 }
 
 // ftype is a type of file that can be handled by poll.
@@ -186,7 +187,7 @@ func partionByFtype(fds []pollFd) (regular, pipe, socket []pollFd, errno sys.Err
 			socket = append(socket, pfd)
 		}
 	}
-	return
+	return regular, pipe, socket, errno
 }
 
 // ftypeOf checks the type of fd and return the corresponding ftype.
@@ -219,6 +220,7 @@ func isSocket(fd syscall.Handle) bool {
 		uintptr(unsafe.Pointer(nil)),
 		uintptr(unsafe.Pointer(nil)),
 		uintptr(unsafe.Pointer(nil)),
-		uintptr(unsafe.Pointer(nil)))
+		uintptr(unsafe.Pointer(nil)),
+	)
 	return r == 0 || errno != 0
 }

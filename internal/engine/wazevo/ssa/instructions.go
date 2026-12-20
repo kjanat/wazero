@@ -149,7 +149,7 @@ func (i *Instruction) Arg2WithLane() (Value, Value, VecLane) {
 // Note: Each uint64 encodes a sequence of 8 bytes where each byte encodes a VecLane,
 // so that the 128bit integer `hi<<64|lo` packs a slice `[16]VecLane`,
 // where `lane[0]` is the least significant byte, and `lane[n]` is shifted to offset `n*8`.
-func (i *Instruction) ShuffleData() (v Value, v2 Value, lo uint64, hi uint64) {
+func (i *Instruction) ShuffleData() (v, v2 Value, lo, hi uint64) {
 	return i.v, i.v2, i.u1, i.u2
 }
 
@@ -707,7 +707,7 @@ var (
 		default:
 			t1, ts = sig.Results[0], sig.Results[1:]
 		}
-		return
+		return t1, ts
 	}
 	returnTypesFnCall = func(b *builder, instr *Instruction) (t1 Type, ts []Type) {
 		sigID := SignatureID(instr.u2)
@@ -723,7 +723,7 @@ var (
 		default:
 			t1, ts = sig.Results[0], sig.Results[1:]
 		}
-		return
+		return t1, ts
 	}
 )
 
@@ -1785,7 +1785,7 @@ func (i *Instruction) ExtractlaneData() (x Value, index byte, signed bool, l Vec
 	index = byte(0b00001111 & i.u1)
 	signed = i.u1>>32 != 0
 	l = VecLane(i.u2)
-	return
+	return x, index, signed, l
 }
 
 // InsertlaneData returns the operands and sign flag of Insertlane on vector.
@@ -1794,7 +1794,7 @@ func (i *Instruction) InsertlaneData() (x, y Value, index byte, l VecLane) {
 	y = i.v2
 	index = byte(i.u1)
 	l = VecLane(i.u2)
-	return
+	return x, y, index, l
 }
 
 // AsFadd initializes this instruction as a floating-point addition instruction with OpcodeFadd.
@@ -2126,7 +2126,7 @@ func (i *Instruction) BranchData() (condVal Value, blockArgs []Value, target Bas
 	}
 	blockArgs = i.vs.View()
 	target = BasicBlockID(i.rValue)
-	return
+	return condVal, blockArgs, target
 }
 
 // BrTableData returns the branch table data for this instruction necessary for backends.
@@ -2136,7 +2136,7 @@ func (i *Instruction) BrTableData() (index Value, targets Values) {
 	}
 	index = i.v
 	targets = i.rValues
-	return
+	return index, targets
 }
 
 // AsJump initializes this instruction as a jump instruction with OpcodeJump.
@@ -2205,7 +2205,7 @@ func (i *Instruction) CallData() (ref FuncRef, sigID SignatureID, args []Value) 
 	ref = FuncRef(i.u1)
 	sigID = SignatureID(i.u2)
 	args = i.vs.View()
-	return
+	return ref, sigID, args
 }
 
 // AsCallIndirect initializes this instruction as a call-indirect instruction with OpcodeCallIndirect.
@@ -2235,7 +2235,7 @@ func (i *Instruction) CallIndirectData() (funcPtr Value, sigID SignatureID, args
 	sigID = SignatureID(i.u1)
 	args = i.vs.View()
 	isGoMemmove = i.u2 == 1
-	return
+	return funcPtr, sigID, args, isGoMemmove
 }
 
 // AsClz initializes this instruction as a Count Leading Zeroes instruction with OpcodeClz.
@@ -2352,7 +2352,7 @@ func (i *Instruction) AsFpromote(x Value) {
 }
 
 // AsFcvtFromInt initializes this instruction as an instruction with either OpcodeFcvtFromUint or OpcodeFcvtFromSint
-func (i *Instruction) AsFcvtFromInt(x Value, signed bool, dst64bit bool) *Instruction {
+func (i *Instruction) AsFcvtFromInt(x Value, signed, dst64bit bool) *Instruction {
 	if signed {
 		i.opcode = OpcodeFcvtFromSint
 	} else {
@@ -2368,7 +2368,7 @@ func (i *Instruction) AsFcvtFromInt(x Value, signed bool, dst64bit bool) *Instru
 }
 
 // AsFcvtToInt initializes this instruction as an instruction with either OpcodeFcvtToUint or OpcodeFcvtToSint
-func (i *Instruction) AsFcvtToInt(x, ctx Value, signed bool, dst64bit bool, sat bool) *Instruction {
+func (i *Instruction) AsFcvtToInt(x, ctx Value, signed, dst64bit, sat bool) *Instruction {
 	switch {
 	case signed && !sat:
 		i.opcode = OpcodeFcvtToSint
@@ -2475,7 +2475,7 @@ func (i *Instruction) ExtendData() (from, to byte, signed bool) {
 	from = byte(i.u1 >> 8)
 	to = byte(i.u1)
 	signed = i.opcode == OpcodeSExtend
-	return
+	return from, to, signed
 }
 
 // AsSelect initializes this instruction as an unsigned extension instruction with OpcodeSelect.
@@ -2493,14 +2493,14 @@ func (i *Instruction) SelectData() (c, x, y Value) {
 	c = i.v
 	x = i.v2
 	y = i.v3
-	return
+	return c, x, y
 }
 
 // ExtendFromToBits returns the from and to bit size for the extension instruction.
 func (i *Instruction) ExtendFromToBits() (from, to byte) {
 	from = byte(i.u1 >> 8)
 	to = byte(i.u1)
-	return
+	return from, to
 }
 
 // Format returns a string representation of this instruction with the given builder.
@@ -2717,7 +2717,7 @@ func (i *Instruction) ConstantVal() (ret uint64) {
 	default:
 		panic("TODO")
 	}
-	return
+	return ret
 }
 
 // String implements fmt.Stringer.

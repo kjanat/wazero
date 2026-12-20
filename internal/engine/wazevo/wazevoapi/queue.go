@@ -13,7 +13,7 @@ func (q *Queue[T]) Enqueue(v T) {
 func (q *Queue[T]) Dequeue() (ret T) {
 	ret = q.Data[q.index]
 	q.index++
-	return
+	return ret
 }
 
 func (q *Queue[T]) Empty() bool {

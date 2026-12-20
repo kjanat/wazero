@@ -1407,7 +1407,7 @@ func (i *instruction) encode(c backend.Compiler) (needsLabelResolution bool) {
 	default:
 		panic(fmt.Sprintf("TODO: %v", i.kind))
 	}
-	return
+	return needsLabelResolution
 }
 
 func encodeLoad64(c backend.Compiler, m *amode, rd regalloc.RealReg) {
@@ -1450,23 +1450,23 @@ func encodeRegReg(
 	encodeEncEnc(c, legPrefixes, opcodes, opcodeNum, uint8(r), uint8(rm), rex)
 }
 
-func encodeModRM(mod byte, reg byte, rm byte) byte {
+func encodeModRM(mod, reg, rm byte) byte {
 	return mod<<6 | reg<<3 | rm
 }
 
-func encodeSIB(shift byte, encIndex byte, encBase byte) byte {
+func encodeSIB(shift, encIndex, encBase byte) byte {
 	return shift<<6 | encIndex<<3 | encBase
 }
 
 func encodeRegMem(
-	c backend.Compiler, legPrefixes legacyPrefixes, opcodes uint32, opcodeNum uint32, r regEnc, m *amode, rex rexInfo,
+	c backend.Compiler, legPrefixes legacyPrefixes, opcodes, opcodeNum uint32, r regEnc, m *amode, rex rexInfo,
 ) (needsLabelResolution bool) {
 	needsLabelResolution = encodeEncMem(c, legPrefixes, opcodes, opcodeNum, uint8(r), m, rex)
-	return
+	return needsLabelResolution
 }
 
 func encodeEncMem(
-	c backend.Compiler, legPrefixes legacyPrefixes, opcodes uint32, opcodeNum uint32, r uint8, m *amode, rex rexInfo,
+	c backend.Compiler, legPrefixes legacyPrefixes, opcodes, opcodeNum uint32, r uint8, m *amode, rex rexInfo,
 ) (needsLabelResolution bool) {
 	legPrefixes.encode(c)
 
@@ -1565,7 +1565,7 @@ func encodeEncMem(
 	default:
 		panic("BUG: invalid addressing mode")
 	}
-	return
+	return needsLabelResolution
 }
 
 const (
@@ -1595,7 +1595,7 @@ func (ri rexInfo) notAlways() rexInfo { //nolint
 	return ri & 0x01
 }
 
-func (ri rexInfo) encode(c backend.Compiler, r uint8, b uint8) {
+func (ri rexInfo) encode(c backend.Compiler, r, b uint8) {
 	var w byte = 0
 	if ri&0x01 != 0 {
 		w = 0x01
@@ -1606,7 +1606,7 @@ func (ri rexInfo) encode(c backend.Compiler, r uint8, b uint8) {
 	}
 }
 
-func (ri rexInfo) encodeForIndex(c backend.Compiler, encR regEnc, encIndex regEnc, encBase regEnc) {
+func (ri rexInfo) encodeForIndex(c backend.Compiler, encR, encIndex, encBase regEnc) {
 	var w byte = 0
 	if ri&0x01 != 0 {
 		w = 0x01

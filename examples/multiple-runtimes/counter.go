@@ -73,7 +73,7 @@ type counter struct {
 func (e *counter) getAndIncrement() (ret uint32) {
 	ret = e.counter
 	e.counter++
-	return
+	return ret
 }
 
 // instantiateWithEnv returns a module instance.

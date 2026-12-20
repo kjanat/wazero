@@ -99,7 +99,7 @@ who needs to allocate memory first.
 ```rust
 #[no_mangle]
 pub unsafe extern "C" fn configure(ptr: u32, len: u32) {
-  let json = &ptr_to_string(ptr, len);
+    let json = &ptr_to_string(ptr, len);
 }
 ```
 
@@ -145,8 +145,8 @@ pub extern "C" fn alloc(size: u32) -> *mut u8 {
 
 #[no_mangle]
 pub unsafe extern "C" fn free(ptr: u32, size: u32) {
-  // Retake the pointer which allows its memory to be freed.
-  let _ = Vec::from_raw_parts(ptr as *mut u8, 0, size as usize);
+    // Retake the pointer which allows its memory to be freed.
+    let _ = Vec::from_raw_parts(ptr as *mut u8, 0, size as usize);
 }
 ```
 
@@ -169,7 +169,7 @@ below `main` function into a WASI function exported as `_start`.
 
 ```rust
 fn main() {
-  println!("Hello World!");
+    println!("Hello World!");
 }
 ```
 

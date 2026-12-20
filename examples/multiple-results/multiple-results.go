@@ -115,7 +115,7 @@ func multiValueFromImportedHostWasmFunctions(ctx context.Context, r wazero.Runti
 		WithFunc(func(context.Context) (age uint64, errno uint32) {
 			age = 37
 			errno = 0
-			return
+			return age, errno
 		}).
 		Export("get_age").
 		Instantiate(ctx); err != nil {

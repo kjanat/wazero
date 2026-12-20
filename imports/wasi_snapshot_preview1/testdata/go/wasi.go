@@ -92,7 +92,7 @@ func printFileNames(d *os.File) error {
 }
 
 func mainStat() error {
-	var isatty = func(name string, fd uintptr) error {
+	isatty := func(name string, fd uintptr) error {
 		f := os.NewFile(fd, "")
 		if st, err := f.Stat(); err != nil {
 			return err

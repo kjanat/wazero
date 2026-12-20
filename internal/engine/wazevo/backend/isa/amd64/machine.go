@@ -377,7 +377,7 @@ func (m *machine) addJmpTableTarget(targets ssa.Values) (index int) {
 		target := m.c.SSABuilder().BasicBlock(ssa.BasicBlockID(targetBlockID))
 		m.jmpTableTargets[index] = append(m.jmpTableTargets[index], uint32(ssaBlockLabel(target)))
 	}
-	return
+	return index
 }
 
 var condBranchMatches = [...]ssa.Opcode{ssa.OpcodeIcmp, ssa.OpcodeFcmp}
@@ -1731,7 +1731,7 @@ func (m *machine) allocateExitInstructions(execCtx, exitCodeReg regalloc.VReg) (
 		newOperandMem(m.newAmodeImmReg(wazevoapi.ExecutionContextOffsetExitCodeOffset.U32(), execCtx)),
 		4,
 	)
-	return
+	return saveRsp, saveRbp, setExitCode
 }
 
 func (m *machine) lowerExitWithCode(execCtx regalloc.VReg, code wazevoapi.ExitCode) (afterLabel label) {
@@ -2099,7 +2099,8 @@ func (m *machine) callerGenVRegToFunctionArg(a *backend.FunctionABI, argIndex in
 		store := m.allocateInstr()
 		mem := newOperandMem(m.newAmodeImmReg(
 			// -stackSlotSize because the stack pointer is not yet decreased.
-			uint32(arg.Offset-stackSlotSize), rspVReg))
+			uint32(arg.Offset-stackSlotSize), rspVReg,
+		))
 		switch arg.Type {
 		case ssa.TypeI32:
 			store.asMovRM(reg, mem, 4)
@@ -2126,7 +2127,8 @@ func (m *machine) callerGenFunctionReturnVReg(a *backend.FunctionABI, retIndex i
 		load := m.allocateInstr()
 		mem := newOperandMem(m.newAmodeImmReg(
 			// -stackSlotSize because the stack pointer is not yet decreased.
-			uint32(a.ArgStackSize+r.Offset-stackSlotSize), rspVReg))
+			uint32(a.ArgStackSize+r.Offset-stackSlotSize), rspVReg,
+		))
 		switch r.Type {
 		case ssa.TypeI32:
 			load.asMovzxRmR(extModeLQ, mem, reg)
@@ -2327,7 +2329,7 @@ func (m *machine) Encode(ctx context.Context) (err error) {
 			panic("BUG")
 		}
 	}
-	return
+	return err
 }
 
 // ResolveRelocations implements backend.Machine.
@@ -2386,7 +2388,7 @@ func (m *machine) lowerFcmpToFlags(instr *ssa.Instruction) (f1, f2 cond, and boo
 	xr := m.getOperand_Reg(m.c.ValueDefinition(x))
 	yr := m.getOperand_Mem_Reg(m.c.ValueDefinition(y))
 	m.insert(m.allocateInstr().asXmmCmpRmR(opc, yr, xr.reg()))
-	return
+	return f1, f2, and
 }
 
 // allocateInstr allocates an instruction.
@@ -2413,7 +2415,7 @@ func (m *machine) allocateBrTarget() (nop *instruction, l label) { //nolint
 	nop = m.allocateInstr()
 	nop.asNop0WithLabel(l)
 	pos.begin, pos.end = nop, nop
-	return
+	return nop, l
 }
 
 func (m *machine) allocateLabel() (label, *labelPosition) {
@@ -2433,7 +2435,7 @@ func (m *machine) getVRegSpillSlotOffsetFromSP(id regalloc.VRegID, size byte) in
 	return offset
 }
 
-func (m *machine) copyTo(src regalloc.VReg, dst regalloc.VReg) {
+func (m *machine) copyTo(src, dst regalloc.VReg) {
 	mov := m.allocateInstr()
 	if src.RegType() == regalloc.RegTypeInt {
 		mov.asMovRR(src, dst, true)
@@ -2469,7 +2471,7 @@ func (m *machine) clobberedRegSlotSize() int64 {
 	return int64(len(m.clobberedRegs) * 16)
 }
 
-func (m *machine) lowerIDivRem(si *ssa.Instruction, isDiv bool, signed bool) {
+func (m *machine) lowerIDivRem(si *ssa.Instruction, isDiv, signed bool) {
 	x, y, execCtx := si.Arg3()
 
 	dividend := m.getOperand_Reg(m.c.ValueDefinition(x))

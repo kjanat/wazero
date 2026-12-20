@@ -160,7 +160,7 @@ type cachedStat struct {
 func (f *fsFile) cachedStat() (dev uint64, ino sys.Inode, isDir bool, errno experimentalsys.Errno) {
 	if f.cachedSt == nil {
 		if _, errno = f.Stat(); errno != 0 {
-			return
+			return dev, ino, isDir, errno
 		}
 	}
 	return f.cachedSt.dev, f.cachedSt.ino, f.cachedSt.isDir, 0
@@ -216,7 +216,7 @@ func (f *fsFile) Read(buf []byte) (n int, errno experimentalsys.Errno) {
 		// Defer validation overhead until we've already had an error.
 		errno = fileError(f, f.closed, errno)
 	}
-	return
+	return n, errno
 }
 
 // Pread implements the same method as documented on sys.File
@@ -226,7 +226,7 @@ func (f *fsFile) Pread(buf []byte, off int64) (n int, errno experimentalsys.Errn
 			// Defer validation overhead until we've already had an error.
 			errno = fileError(f, f.closed, errno)
 		}
-		return
+		return n, errno
 	}
 
 	// See /RATIONALE.md "fd_pread: io.Seeker fallback when io.ReaderAt is not supported"
@@ -255,7 +255,7 @@ func (f *fsFile) Pread(buf []byte, off int64) (n int, errno experimentalsys.Errn
 	} else {
 		errno = experimentalsys.ENOSYS // unsupported
 	}
-	return
+	return n, errno
 }
 
 // Seek implements the same method as documented on sys.File
@@ -266,7 +266,7 @@ func (f *fsFile) Seek(offset int64, whence int) (newOffset int64, errno experime
 	if offset == 0 && whence == io.SeekStart {
 		if isDir, errno = f.IsDir(); errno == 0 && isDir {
 			f.reopenDir = true
-			return
+			return newOffset, errno
 		}
 	}
 
@@ -278,7 +278,7 @@ func (f *fsFile) Seek(offset int64, whence int) (newOffset int64, errno experime
 	} else {
 		errno = experimentalsys.ENOSYS // unsupported
 	}
-	return
+	return newOffset, errno
 }
 
 // Readdir implements the same method as documented on sys.File
@@ -291,13 +291,13 @@ func (f *fsFile) Readdir(n int) (dirents []experimentalsys.Dirent, errno experim
 	// results.
 	if f.closed {
 		errno = experimentalsys.EBADF
-		return
+		return dirents, errno
 	}
 
 	if f.reopenDir { // re-open the directory if needed.
 		f.reopenDir = false
 		if errno = adjustReaddirErr(f, f.closed, f.rewindDir()); errno != 0 {
-			return
+			return dirents, errno
 		}
 	}
 
@@ -308,7 +308,7 @@ func (f *fsFile) Readdir(n int) (dirents []experimentalsys.Dirent, errno experim
 		if dirents, errno = readdir(of, "", n); errno != 0 {
 			errno = adjustReaddirErr(f, f.closed, errno)
 		}
-		return
+		return dirents, errno
 	}
 
 	// Try with FS.ReadDirFile which is available on api.FS implementations
@@ -316,7 +316,7 @@ func (f *fsFile) Readdir(n int) (dirents []experimentalsys.Dirent, errno experim
 	if rdf, ok := f.file.(fs.ReadDirFile); ok {
 		entries, e := rdf.ReadDir(n)
 		if errno = adjustReaddirErr(f, f.closed, e); errno != 0 {
-			return
+			return dirents, errno
 		}
 		dirents = make([]experimentalsys.Dirent, 0, len(entries))
 		for _, e := range entries {
@@ -326,7 +326,7 @@ func (f *fsFile) Readdir(n int) (dirents []experimentalsys.Dirent, errno experim
 	} else {
 		errno = experimentalsys.EBADF // not a directory
 	}
-	return
+	return dirents, errno
 }
 
 // Write implements the same method as documented on sys.File.
@@ -339,7 +339,7 @@ func (f *fsFile) Write(buf []byte) (n int, errno experimentalsys.Errno) {
 	} else {
 		errno = experimentalsys.ENOSYS // unsupported
 	}
-	return
+	return n, errno
 }
 
 // Pwrite implements the same method as documented on sys.File.
@@ -352,7 +352,7 @@ func (f *fsFile) Pwrite(buf []byte, off int64) (n int, errno experimentalsys.Err
 	} else {
 		errno = experimentalsys.ENOSYS // unsupported
 	}
-	return
+	return n, errno
 }
 
 // Close implements the same method as documented on sys.File.
@@ -502,7 +502,7 @@ type readdirFile interface {
 func readdir(f readdirFile, path string, n int) (dirents []experimentalsys.Dirent, errno experimentalsys.Errno) {
 	fis, e := f.Readdir(n)
 	if errno = experimentalsys.UnwrapOSError(e); errno != 0 {
-		return
+		return dirents, errno
 	}
 
 	dirents = make([]experimentalsys.Dirent, 0, len(fis))
@@ -514,11 +514,11 @@ func readdir(f readdirFile, path string, n int) (dirents []experimentalsys.Diren
 		// inoFromFileInfo is more efficient than sys.NewStat_t, as it gets the
 		// inode without allocating an instance and filling other fields.
 		if ino, errno = inoFromFileInfo(path, t); errno != 0 {
-			return
+			return dirents, errno
 		}
 		dirents = append(dirents, experimentalsys.Dirent{Name: t.Name(), Ino: ino, Type: t.Mode().Type()})
 	}
-	return
+	return dirents, errno
 }
 
 // readdirnamesFile is the method of os.File that readdirnames calls.
@@ -595,7 +595,7 @@ func pwrite(w io.WriterAt, buf []byte, off int64) (n int, errno experimentalsys.
 func chtimes(path string, atim, mtim int64) (errno experimentalsys.Errno) { //nolint:unused
 	// When both inputs are omitted, there is nothing to change.
 	if atim == experimentalsys.UTIME_OMIT && mtim == experimentalsys.UTIME_OMIT {
-		return
+		return errno
 	}
 
 	// UTIME_OMIT is expensive until progress is made in Go, as it requires a
@@ -605,7 +605,7 @@ func chtimes(path string, atim, mtim int64) (errno experimentalsys.Errno) { //no
 	var st sys.Stat_t
 	if atim == experimentalsys.UTIME_OMIT || mtim == experimentalsys.UTIME_OMIT {
 		if st, errno = stat(path); errno != 0 {
-			return
+			return errno
 		}
 	}
 

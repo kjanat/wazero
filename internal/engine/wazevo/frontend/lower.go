@@ -118,7 +118,7 @@ func (l *loweringState) pop() (ret ssa.Value) {
 	tail := len(l.values) - 1
 	ret = l.values[tail]
 	l.values = l.values[:tail]
-	return
+	return ret
 }
 
 func (l *loweringState) push(ret ssa.Value) {
@@ -141,7 +141,7 @@ func (l *loweringState) ctrlPop() (ret controlFrame) {
 	tail := len(l.controlFrames) - 1
 	ret = l.controlFrames[tail]
 	l.controlFrames = l.controlFrames[:tail]
-	return
+	return ret
 }
 
 func (l *loweringState) ctrlPush(ret controlFrame) {
@@ -2617,7 +2617,8 @@ func (c *Compiler) lowerCurrentOpcode() {
 			ret := c.lowerExtMul(
 				v1, v2,
 				ssa.VecLaneI8x16, ssa.VecLaneI16x8,
-				vecOp == wasm.OpcodeVecI16x8ExtMulLowI8x16S, true)
+				vecOp == wasm.OpcodeVecI16x8ExtMulLowI8x16S, true,
+			)
 			state.push(ret)
 
 		case wasm.OpcodeVecI16x8ExtMulHighI8x16S, wasm.OpcodeVecI16x8ExtMulHighI8x16U:
@@ -2629,7 +2630,8 @@ func (c *Compiler) lowerCurrentOpcode() {
 			ret := c.lowerExtMul(
 				v1, v2,
 				ssa.VecLaneI8x16, ssa.VecLaneI16x8,
-				vecOp == wasm.OpcodeVecI16x8ExtMulHighI8x16S, false)
+				vecOp == wasm.OpcodeVecI16x8ExtMulHighI8x16S, false,
+			)
 			state.push(ret)
 
 		case wasm.OpcodeVecI32x4ExtMulLowI16x8S, wasm.OpcodeVecI32x4ExtMulLowI16x8U:
@@ -2641,7 +2643,8 @@ func (c *Compiler) lowerCurrentOpcode() {
 			ret := c.lowerExtMul(
 				v1, v2,
 				ssa.VecLaneI16x8, ssa.VecLaneI32x4,
-				vecOp == wasm.OpcodeVecI32x4ExtMulLowI16x8S, true)
+				vecOp == wasm.OpcodeVecI32x4ExtMulLowI16x8S, true,
+			)
 			state.push(ret)
 
 		case wasm.OpcodeVecI32x4ExtMulHighI16x8S, wasm.OpcodeVecI32x4ExtMulHighI16x8U:
@@ -2653,7 +2656,8 @@ func (c *Compiler) lowerCurrentOpcode() {
 			ret := c.lowerExtMul(
 				v1, v2,
 				ssa.VecLaneI16x8, ssa.VecLaneI32x4,
-				vecOp == wasm.OpcodeVecI32x4ExtMulHighI16x8S, false)
+				vecOp == wasm.OpcodeVecI32x4ExtMulHighI16x8S, false,
+			)
 			state.push(ret)
 		case wasm.OpcodeVecI64x2ExtMulLowI32x4S, wasm.OpcodeVecI64x2ExtMulLowI32x4U:
 			if state.unreachable {
@@ -2664,7 +2668,8 @@ func (c *Compiler) lowerCurrentOpcode() {
 			ret := c.lowerExtMul(
 				v1, v2,
 				ssa.VecLaneI32x4, ssa.VecLaneI64x2,
-				vecOp == wasm.OpcodeVecI64x2ExtMulLowI32x4S, true)
+				vecOp == wasm.OpcodeVecI64x2ExtMulLowI32x4S, true,
+			)
 			state.push(ret)
 
 		case wasm.OpcodeVecI64x2ExtMulHighI32x4S, wasm.OpcodeVecI64x2ExtMulHighI32x4U:
@@ -2676,7 +2681,8 @@ func (c *Compiler) lowerCurrentOpcode() {
 			ret := c.lowerExtMul(
 				v1, v2,
 				ssa.VecLaneI32x4, ssa.VecLaneI64x2,
-				vecOp == wasm.OpcodeVecI64x2ExtMulHighI32x4S, false)
+				vecOp == wasm.OpcodeVecI64x2ExtMulHighI32x4S, false,
+			)
 			state.push(ret)
 
 		case wasm.OpcodeVecI32x4DotI16x8S:
@@ -4330,7 +4336,7 @@ func (c *Compiler) memOpSetup(baseAddr ssa.Value, constOffset, operationSizeInBy
 					AsIadd(memBase, extBaseAddr).Insert(builder).Return()
 				known.absoluteAddr = address // Update the absolute address for the subsequent memory access.
 			}
-			return
+			return address
 		}
 	}
 
@@ -4349,7 +4355,7 @@ func (c *Compiler) memOpSetup(baseAddr ssa.Value, constOffset, operationSizeInBy
 					AsIadd(memBase, extBaseAddr).Insert(builder).Return()
 			}
 			c.recordKnownSafeBound(baseAddrID, ceil, address)
-			return
+			return address
 		}
 	}
 
@@ -4388,7 +4394,7 @@ func (c *Compiler) memOpSetup(baseAddr ssa.Value, constOffset, operationSizeInBy
 
 	// Record the bound ceil for this baseAddr is known to be safe for the subsequent memory access in the same block.
 	c.recordKnownSafeBound(baseAddrID, ceil, address)
-	return
+	return address
 }
 
 // atomicMemOpSetup inserts the bounds check and calculates the address of the memory operation (loads/stores), including
@@ -5081,7 +5087,7 @@ func (l *loweringState) brTargetArgNumFor(labelIndex uint32) (targetBlk ssa.Basi
 	} else {
 		targetBlk, argNum = targetFrame.followingBlock, len(targetFrame.blockType.Results)
 	}
-	return
+	return targetBlk, argNum
 }
 
 func (c *Compiler) callListenerBefore() {
@@ -5213,7 +5219,7 @@ func (c *Compiler) boundsCheckInTable(tableIndex uint32, offset, size ssa.Value)
 	exitIfOOB := builder.AllocateInstruction()
 	exitIfOOB.AsExitIfTrueWithCode(c.execCtxPtrValue, checkOOB.Return(), wazevoapi.ExitCodeTableOutOfBounds)
 	builder.InsertInstruction(exitIfOOB)
-	return
+	return tableInstancePtr
 }
 
 func (c *Compiler) loadTableBaseAddr(tableInstancePtr ssa.Value) ssa.Value {

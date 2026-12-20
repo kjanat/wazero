@@ -15,5 +15,5 @@ func encodeDataSegment(d *wasm.DataSegment) (ret []byte) {
 	}
 	ret = append(ret, leb128.EncodeUint32(uint32(len(d.Init)))...)
 	ret = append(ret, d.Init...)
-	return
+	return ret
 }

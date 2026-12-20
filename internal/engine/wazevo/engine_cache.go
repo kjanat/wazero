@@ -39,7 +39,7 @@ func fileCacheKey(m *wasm.Module) (ret filecache.Key) {
 	s.Write(ret[:8])
 	// Finally, write the hash to the ret buffer.
 	s.Sum(ret[:0])
-	return
+	return ret
 }
 
 func (e *engine) addCompiledModule(module *wasm.Module, cm *compiledModule) (c *compiledModule, err error) {
@@ -47,13 +47,13 @@ func (e *engine) addCompiledModule(module *wasm.Module, cm *compiledModule) (c *
 	if !module.IsHostModule && e.fileCache != nil {
 		err = e.addCompiledModuleToCache(module, c)
 	}
-	return
+	return c, err
 }
 
 func (e *engine) getCompiledModule(module *wasm.Module, listeners []experimental.FunctionListener, ensureTermination bool) (cm *compiledModule, ok bool, err error) {
 	cm, ok = e.getCompiledModuleFromMemory(module, true)
 	if ok {
-		return
+		return cm, ok, err
 	}
 	cm, ok, err = e.getCompiledModuleFromCache(module)
 	if ok {
@@ -82,7 +82,7 @@ func (e *engine) getCompiledModule(module *wasm.Module, listeners []experimental
 		// Set the finalizer.
 		e.setFinalizer(cm.executables, executablesFinalizer)
 	}
-	return
+	return cm, ok, err
 }
 
 func (e *engine) addCompiledModuleToMemory(m *wasm.Module, cm *compiledModule) *compiledModule {
@@ -110,27 +110,27 @@ func (e *engine) getCompiledModuleFromMemory(module *wasm.Module, increaseRefCou
 			cmWithCount.refCount++
 		}
 	}
-	return
+	return cm, ok
 }
 
 func (e *engine) addCompiledModuleToCache(module *wasm.Module, cm *compiledModule) (err error) {
 	if e.fileCache == nil || module.IsHostModule {
-		return
+		return err
 	}
 	err = e.fileCache.Add(fileCacheKey(module), serializeCompiledModule(e.wazeroVersion, cm))
-	return
+	return err
 }
 
 func (e *engine) getCompiledModuleFromCache(module *wasm.Module) (cm *compiledModule, hit bool, err error) {
 	if e.fileCache == nil || module.IsHostModule {
-		return
+		return cm, hit, err
 	}
 
 	// Check if the entries exist in the external cache.
 	var cached io.ReadCloser
 	cached, hit, err = e.fileCache.Get(fileCacheKey(module))
 	if !hit || err != nil {
-		return
+		return cm, hit, err
 	}
 
 	// Otherwise, we hit the cache on external cache.
@@ -140,11 +140,11 @@ func (e *engine) getCompiledModuleFromCache(module *wasm.Module) (cm *compiledMo
 	cm, staleCache, err = deserializeCompiledModule(e.wazeroVersion, cached)
 	if err != nil {
 		hit = false
-		return
+		return cm, hit, err
 	} else if staleCache {
 		return nil, false, e.fileCache.Delete(fileCacheKey(module))
 	}
-	return
+	return cm, hit, err
 }
 
 var magic = []byte{'W', 'A', 'Z', 'E', 'V', 'O'}
@@ -223,7 +223,8 @@ func deserializeCompiledModule(wazeroVersion string, rc io.ReadCloser) (cm *comp
 
 	if !bytes.Equal(header[:len(magic)], magic) {
 		return nil, false, fmt.Errorf(
-			"compilationcache: invalid magic number: got %s but want %s", magic, header[:len(magic)])
+			"compilationcache: invalid magic number: got %s but want %s", magic, header[:len(magic)],
+		)
 	}
 
 	// Check the version compatibility.
@@ -232,10 +233,10 @@ func deserializeCompiledModule(wazeroVersion string, rc io.ReadCloser) (cm *comp
 	cachedVersionBegin, cachedVersionEnd := len(magic)+1, len(magic)+1+versionSize
 	if cachedVersionEnd >= len(header) {
 		staleCache = true
-		return
+		return cm, staleCache, err
 	} else if cachedVersion := string(header[cachedVersionBegin:cachedVersionEnd]); cachedVersion != wazeroVersion {
 		staleCache = true
-		return
+		return cm, staleCache, err
 	}
 
 	functionsNum := binary.LittleEndian.Uint32(header[len(header)-4:])
@@ -247,7 +248,7 @@ func deserializeCompiledModule(wazeroVersion string, rc io.ReadCloser) (cm *comp
 		var offset uint64
 		if offset, err = readUint64(reader, &eightBytes); err != nil {
 			err = fmt.Errorf("compilationcache: error reading func[%d] executable offset: %v", i, err)
-			return
+			return cm, staleCache, err
 		}
 		cm.functionOffsets[i] = int(offset)
 	}
@@ -255,7 +256,7 @@ func deserializeCompiledModule(wazeroVersion string, rc io.ReadCloser) (cm *comp
 	executableLen, err := readUint64(reader, &eightBytes)
 	if err != nil {
 		err = fmt.Errorf("compilationcache: error reading executable size: %v", err)
-		return
+		return cm, staleCache, err
 	}
 
 	if executableLen > 0 {
@@ -347,7 +348,7 @@ func deserializeCompiledModule(wazeroVersion string, rc io.ReadCloser) (cm *comp
 			}
 		}
 	}
-	return
+	return cm, staleCache, err
 }
 
 // readUint64 strictly reads an uint64 in little-endian byte order, using the

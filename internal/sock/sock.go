@@ -81,7 +81,7 @@ func (c *Config) BuildTCPListeners() (tcpListeners []*net.TCPListener, err error
 		}
 		tcpListeners = nil
 	}
-	return
+	return tcpListeners, err
 }
 
 func (t TCPAddress) String() string {

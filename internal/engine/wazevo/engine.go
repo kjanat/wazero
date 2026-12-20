@@ -40,7 +40,7 @@ type (
 		// sharedFunctions is compiled functions shared by all modules.
 		sharedFunctions *sharedFunctions
 		// setFinalizer defaults to runtime.SetFinalizer, but overridable for tests.
-		setFinalizer func(obj any, finalizer any)
+		setFinalizer func(obj, finalizer any)
 
 		// The followings are reused for compiling shared functions.
 		machine backend.Machine
@@ -317,7 +317,8 @@ func (e *engine) compileModule(ctx context.Context, module *wasm.Module, listene
 				ssaBuilder := ssa.NewBuilder()
 				be := backend.NewCompiler(ctx, machine, ssaBuilder)
 				fe := frontend.NewFrontendCompiler(
-					module, ssaBuilder, &cm.offsets, ensureTermination, withListener, needSourceInfo).
+					module, ssaBuilder, &cm.offsets, ensureTermination, withListener, needSourceInfo,
+				).
 					WithTryTableMetadata(sharedTTM)
 
 				for {
@@ -430,7 +431,7 @@ func newEngineRelocator(
 	r.trampolineInterval, r.callTrampolineIslandSize, err = machine.CallTrampolineIslandInfo(localFns)
 	r.refToBinaryOffset = make([]int, importedFns+localFns)
 	r.bodies = make([][]byte, 0, localFns)
-	return
+	return r, err
 }
 
 func (r *engineRelocator) resolveRelocations(machine backend.Machine, executable []byte, importedFns int) {

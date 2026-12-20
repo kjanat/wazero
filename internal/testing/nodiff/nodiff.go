@@ -102,7 +102,8 @@ func RequireNoDiff(wasmBin []byte, checkMemory, loggingCheck bool, requireNoErro
 	if okToInvoke {
 		err, errorDuringInvocation = ensureInvocationResultMatch(
 			compilerCtx, interpreterCtx,
-			compilerMod, interpreterMod, interpreterCompiled.ExportedFunctions())
+			compilerMod, interpreterMod, interpreterCompiled.ExportedFunctions(),
+		)
 		requireNoError(err)
 
 		compilerMem, _ := compilerMod.Memory().(*wasm.MemoryInstance)
@@ -166,7 +167,7 @@ func ensureDummyImports(r wazero.Runtime, origin *wasm.Module, requireNoError fu
 		if imp.Module == "" {
 			// Importing empty modules are forbidden as future work will allow multiple anonymous modules.
 			skip = true
-			return
+			return skip
 		}
 		impMods[imp.Module] = append(impMods[imp.Module], imp)
 	}
@@ -277,7 +278,7 @@ func ensureDummyImports(r wazero.Runtime, origin *wasm.Module, requireNoError fu
 		_, err := r.Instantiate(context.Background(), binaryencoding.EncodeModule(m))
 		requireNoError(err)
 	}
-	return
+	return skip
 }
 
 const valueTypeVector = 0x7b
@@ -338,7 +339,7 @@ outer:
 			err = errors.Join(err, fmt.Errorf("result mismatch on invoking '%s':\n\tinterpreter got: %v\n\tcompiler got: %v", name, intRes, cmpRes))
 		}
 	}
-	return
+	return err, errorDuringInvocation
 }
 
 // getDummyValues returns a dummy input values for function invocations.
@@ -350,7 +351,7 @@ func getDummyValues(valueTypes []api.ValueType) (ret []uint64) {
 			ret = append(ret, 0, 0)
 		}
 	}
-	return
+	return ret
 }
 
 // ensureInvocationError ensures that function invocation errors returned by interpreter and compiler match each other's.

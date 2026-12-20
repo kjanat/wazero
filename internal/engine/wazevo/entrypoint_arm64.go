@@ -10,4 +10,4 @@ func entrypoint(preambleExecutable, functionExecutable *byte, executionContextPt
 // entrypoint is implemented by the backend.
 //
 //go:linkname afterGoFunctionCallEntrypoint github.com/kjanat/wazero/internal/engine/wazevo/backend/isa/arm64.afterGoFunctionCallEntrypoint
-func afterGoFunctionCallEntrypoint(executable *byte, executionContextPtr uintptr, stackPointer, framePointer uintptr)
+func afterGoFunctionCallEntrypoint(executable *byte, executionContextPtr, stackPointer, framePointer uintptr)

@@ -140,7 +140,7 @@ func testEnsureTerminationOnClose(t *testing.T, r wazero.Runtime) {
 		require.NoError(t, err)
 		infinite = m.ExportedFunction("infinite_loop")
 		require.NotNil(t, infinite)
-		return
+		return m, infinite
 	}
 
 	t.Run("context cancel", func(t *testing.T) {
@@ -1830,7 +1830,7 @@ func manyParamsResultsMod() (bin []byte, params []uint64) {
 		params = append(params, uint64(i+3))
 		params = append(params, uint64(i+3))
 	}
-	return
+	return bin, params
 }
 
 func testManyParamsResultsCallManyConsts(t *testing.T, r wazero.Runtime) {

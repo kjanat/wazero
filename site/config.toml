@@ -1,12 +1,12 @@
-baseURL = "https://wazero.io/"
-languageCode = "en-us"
+baseURL                = "https://wazero.io/"
+languageCode           = "en-us"
 defaultContentLanguage = "en"
-title = "wazero"
-theme = "hello-friend"
-googleAnalytics = "G-LG7LD9G4ZB"
+title                  = "wazero"
+theme                  = "hello-friend"
+googleAnalytics        = "G-LG7LD9G4ZB"
 
 [params]
-defaultTheme = "light"
+defaultTheme    = "light"
 showReadingTime = false
 
 [languages]
@@ -15,37 +15,37 @@ showReadingTime = false
 # Note: We override the logo via layouts/partials/logo.html
 [languages.en.menu]
 [[languages.en.menu.main]]
-url = "https://github.com/tetratelabs/wazero/blob/main/examples"
-name = "Examples"
+url    = "https://github.com/tetratelabs/wazero/blob/main/examples"
+name   = "Examples"
 weight = 2
 
 [[languages.en.menu.main]]
-url = "/community/"
+url        = "/community/"
 identifier = "community"
-name = "Community"
-weight = 3
+name       = "Community"
+weight     = 3
 
 [[languages.en.menu.main]]
-url = "/docs/"
+url        = "/docs/"
 identifier = "docs"
-name = "Docs"
-weight = 1
+name       = "Docs"
+weight     = 1
 
 [[languages.en.menu.main]]
 identifier = "appendix"
-name = "Appendix"
-weight = 5
+name       = "Appendix"
+weight     = 5
 
 [[languages.en.menu.main]]
-parent = "appendix"
-url = "/specs/"
+parent     = "appendix"
+url        = "/specs/"
 identifier = "specs"
-name = "Specifications"
-weight = 1
+name       = "Specifications"
+weight     = 1
 
 [[languages.en.menu.main]]
-parent = "appendix"
-url = "/languages/"
+parent     = "appendix"
+url        = "/languages/"
 identifier = "languages"
-name = "Languages"
-weight = 2
+name       = "Languages"
+weight     = 2

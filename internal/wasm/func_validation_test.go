@@ -2778,7 +2778,7 @@ func TestModule_funcValidation_SIMD(t *testing.T) {
 			OpcodeDrop,
 			OpcodeEnd,
 		)
-		return
+		return ret
 	}
 
 	loadLane := func(vec OpcodeVec, offset, align uint32, lane byte) (ret []byte) {
@@ -2795,7 +2795,7 @@ func TestModule_funcValidation_SIMD(t *testing.T) {
 			OpcodeDrop,
 			OpcodeEnd,
 		)
-		return
+		return ret
 	}
 
 	storeLane := func(vec OpcodeVec, offset, align uint32, lane byte) (ret []byte) {
@@ -2810,7 +2810,7 @@ func TestModule_funcValidation_SIMD(t *testing.T) {
 			lane,
 			OpcodeEnd,
 		)
-		return
+		return ret
 	}
 
 	extractLane := func(vec OpcodeVec, lane byte) (ret []byte) {
@@ -2822,7 +2822,7 @@ func TestModule_funcValidation_SIMD(t *testing.T) {
 			OpcodeDrop,
 			OpcodeEnd,
 		)
-		return
+		return ret
 	}
 
 	replaceLane := func(vec OpcodeVec, lane byte) (ret []byte) {
@@ -2846,7 +2846,7 @@ func TestModule_funcValidation_SIMD(t *testing.T) {
 			OpcodeDrop,
 			OpcodeEnd,
 		)
-		return
+		return ret
 	}
 
 	splat := func(vec OpcodeVec) (ret []byte) {
@@ -2867,7 +2867,7 @@ func TestModule_funcValidation_SIMD(t *testing.T) {
 			OpcodeDrop,
 			OpcodeEnd,
 		)
-		return
+		return ret
 	}
 
 	tests := []struct {

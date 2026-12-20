@@ -78,7 +78,7 @@ func (m *machine) ResolveRelocations(
 // encodeCallTrampolineIsland encodes a trampoline island for the given functions.
 // Each island consists of a trampoline instruction sequence for each function.
 // Each trampoline instruction sequence consists of 4 instructions + 32-bit immediate.
-func encodeCallTrampolineIsland(refToBinaryOffset []int, importedFns int, islandOffset int, executable []byte) {
+func encodeCallTrampolineIsland(refToBinaryOffset []int, importedFns, islandOffset int, executable []byte) {
 	// We skip the imported functions: they don't need trampolines
 	// and are not accounted for.
 	binaryOffsets := refToBinaryOffset[importedFns:]

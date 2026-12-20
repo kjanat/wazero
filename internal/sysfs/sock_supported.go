@@ -35,7 +35,7 @@ func (f *tcpListenerFile) SetNonblock(enabled bool) (errno experimentalsys.Errno
 	_, errno = syscallConnControl(f.tl, func(fd uintptr) (int, experimentalsys.Errno) {
 		return 0, setNonblockSocket(fd, enabled)
 	})
-	return
+	return errno
 }
 
 // Shutdown implements the same method as documented on experimentalsys.Conn
@@ -72,5 +72,5 @@ func syscallConnControl(conn syscall.Conn, fn func(fd uintptr) (int, experimenta
 	}); errno == 0 {
 		errno = experimentalsys.UnwrapOSError(controlErr)
 	}
-	return
+	return n, errno
 }

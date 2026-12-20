@@ -118,7 +118,8 @@ func testListeners(t *testing.T, config wazero.RuntimeConfig) {
 
 		out := bytes.NewBuffer(nil)
 		ctxWithListener := experimental.WithFunctionListenerFactory(
-			context.Background(), logging.NewLoggingListenerFactory(out))
+			context.Background(), logging.NewLoggingListenerFactory(out),
+		)
 
 		{
 			cc, err := wazero.NewCompilationCacheWithDir(dir)
@@ -164,7 +165,8 @@ func testListeners(t *testing.T, config wazero.RuntimeConfig) {
 
 			out := bytes.NewBuffer(nil)
 			ctxWithListener := experimental.WithFunctionListenerFactory(
-				context.Background(), logging.NewLoggingListenerFactory(out))
+				context.Background(), logging.NewLoggingListenerFactory(out),
+			)
 			r := wazero.NewRuntimeWithConfig(ctxWithListener, rc)
 			_, err = r.CompileModule(ctxWithListener, wasmBin)
 			require.NoError(t, err)
@@ -201,7 +203,8 @@ func testListeners(t *testing.T, config wazero.RuntimeConfig) {
 		// Then compile with listeners -> run it.
 		out := bytes.NewBuffer(nil)
 		ctxWithListener := experimental.WithFunctionListenerFactory(
-			context.Background(), logging.NewLoggingListenerFactory(out))
+			context.Background(), logging.NewLoggingListenerFactory(out),
+		)
 
 		cc, err := wazero.NewCompilationCacheWithDir(dir)
 		require.NoError(t, err)

@@ -62,7 +62,7 @@ func (d *dirFS) Mkdir(path string, perm fs.FileMode) (errno experimentalsys.Errn
 	if errno = experimentalsys.UnwrapOSError(err); errno == experimentalsys.ENOTDIR {
 		errno = experimentalsys.ENOENT
 	}
-	return
+	return errno
 }
 
 // Chmod implements the same method as documented on sys.FS

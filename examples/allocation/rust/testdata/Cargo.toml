@@ -1,13 +1,13 @@
 [package]
-name = "greet"
+name    = "greet"
 version = "0.1.0"
 edition = "2021"
 
 [lib]
 # cdylib builds a a %.wasm file with `cargo build --release --target wasm32-unknown-unknown`
 crate-type = ["cdylib"]
-name = "greet"
-path = "greet.rs"
+name       = "greet"
+path       = "greet.rs"
 
 [dependencies]
 # wee_aloc is a WebAssembly optimized allocator, which is needed to use non-numeric types like strings.
@@ -18,6 +18,6 @@ wee_alloc = "0.4.5"
 # See https://rustwasm.github.io/book/reference/code-size.html#optimizing-builds-for-code-sizewasm-opt -Oz -o
 # See https://doc.rust-lang.org/cargo/reference/profiles.html#codegen-units
 [profile.release]
-opt-level = "z"
-lto = true
+opt-level     = "z"
+lto           = true
 codegen-units = 1

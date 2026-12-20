@@ -51,7 +51,8 @@ func (i *instruction) encode(m *machine) {
 		c.Emit4Bytes(encodeVecLoad1R(
 			regNumberInEncoding[i.rd.RealReg()],
 			regNumberInEncoding[i.rn.realReg()],
-			vecArrangement(i.u1)))
+			vecArrangement(i.u1),
+		))
 	case condBr:
 		imm19 := i.condBrOffset()
 		if imm19%4 != 0 {
@@ -184,7 +185,8 @@ func (i *instruction) encode(m *machine) {
 			bitOp(i.u1),
 			regNumberInEncoding[i.rd.RealReg()],
 			regNumberInEncoding[i.rn.realReg()],
-			uint32(i.u2)),
+			uint32(i.u2),
+		),
 		)
 	case aluRRImm12:
 		imm12, shift := i.rm.imm12()
@@ -279,27 +281,31 @@ func (i *instruction) encode(m *machine) {
 		c.Emit4Bytes(encodeVecDup(
 			regNumberInEncoding[i.rd.RealReg()],
 			regNumberInEncoding[i.rn.realReg()],
-			vecArrangement(byte(i.u1))))
+			vecArrangement(byte(i.u1)),
+		))
 	case vecDupElement:
 		c.Emit4Bytes(encodeVecDupElement(
 			regNumberInEncoding[i.rd.RealReg()],
 			regNumberInEncoding[i.rn.realReg()],
 			vecArrangement(byte(i.u1)),
-			vecIndex(i.u2)))
+			vecIndex(i.u2),
+		))
 	case vecExtract:
 		c.Emit4Bytes(encodeVecExtract(
 			regNumberInEncoding[i.rd.RealReg()],
 			regNumberInEncoding[i.rn.realReg()],
 			regNumberInEncoding[i.rm.realReg()],
 			vecArrangement(byte(i.u1)),
-			uint32(i.u2)))
+			uint32(i.u2),
+		))
 	case vecPermute:
 		c.Emit4Bytes(encodeVecPermute(
 			vecOp(i.u1),
 			regNumberInEncoding[i.rd.RealReg()],
 			regNumberInEncoding[i.rn.realReg()],
 			regNumberInEncoding[i.rm.realReg()],
-			vecArrangement(byte(i.u2))))
+			vecArrangement(byte(i.u2)),
+		))
 	case vecMovElement:
 		c.Emit4Bytes(encodeVecMovElement(
 			regNumberInEncoding[i.rd.RealReg()],
@@ -335,7 +341,8 @@ func (i *instruction) encode(m *machine) {
 			regNumberInEncoding[i.rd.RealReg()],
 			regNumberInEncoding[i.rn.realReg()],
 			regNumberInEncoding[i.rm.realReg()],
-			vecArrangement(i.u2)),
+			vecArrangement(i.u2),
+		),
 		)
 	case vecTbl2:
 		c.Emit4Bytes(encodeVecTbl(
@@ -343,7 +350,8 @@ func (i *instruction) encode(m *machine) {
 			regNumberInEncoding[i.rd.RealReg()],
 			regNumberInEncoding[i.rn.realReg()],
 			regNumberInEncoding[i.rm.realReg()],
-			vecArrangement(i.u2)),
+			vecArrangement(i.u2),
+		),
 		)
 	case brTableSequence:
 		targets := m.jmpTableTargets[i.u1]
@@ -747,7 +755,7 @@ func arrToSizeQEncoded(arr vecArrangement) (size, q uint32) {
 	default:
 		panic("BUG")
 	}
-	return
+	return size, q
 }
 
 // encodeAdvancedSIMDThreeSame encodes as "Advanced SIMD three same" in
@@ -869,7 +877,7 @@ func encodeCnvBetweenFloatInt(i *instruction) uint32 {
 
 // encodeAdr encodes a PC-relative ADR instruction.
 // https://developer.arm.com/documentation/ddi0602/2022-06/Base-Instructions/ADR--Form-PC-relative-address-
-func encodeAdr(rd uint32, offset uint32) uint32 {
+func encodeAdr(rd, offset uint32) uint32 {
 	if offset >= 1<<20 {
 		panic("BUG: too large adr instruction")
 	}
@@ -1439,7 +1447,7 @@ func bitmaskImmediate(c uint64, is64bit bool) (immr, imms, N byte) {
 
 	immr = byte((size - nonZeroPos) & (size - 1) & uint32(mode-1))
 	imms = byte((onesSize - 1) | 63&^(size<<1-1))
-	return
+	return immr, imms, N
 }
 
 func getOnesSequenceSize(x uint64) (size, nonZeroPos uint32) {
@@ -1447,7 +1455,7 @@ func getOnesSequenceSize(x uint64) (size, nonZeroPos uint32) {
 	y := getLowestBit(x)               // = 0b0000100
 	nonZeroPos = setBitPos(y)          // = 2
 	size = setBitPos(x+y) - nonZeroPos // = setBitPos(0b0100000) - 2 = 5 - 2 = 3
-	return
+	return size, nonZeroPos
 }
 
 func setBitPos(x uint64) (ret uint32) {
@@ -1457,12 +1465,12 @@ func setBitPos(x uint64) (ret uint32) {
 		}
 		x = x >> 1
 	}
-	return
+	return ret
 }
 
 // encodeLoadOrStoreExtended encodes store/load instruction as "extended register offset" in Load/store register (register offset):
 // https://developer.arm.com/documentation/ddi0596/2020-12/Index-by-Encoding/Loads-and-Stores?lang=en
-func encodeLoadOrStoreExtended(_22to32 uint32, rn, rm, rt uint32, scaled bool, extOp extendOp) uint32 {
+func encodeLoadOrStoreExtended(_22to32, rn, rm, rt uint32, scaled bool, extOp extendOp) uint32 {
 	var option uint32
 	switch extOp {
 	case extendOpUXTW:
@@ -1483,7 +1491,7 @@ func encodeLoadOrStoreExtended(_22to32 uint32, rn, rm, rt uint32, scaled bool, e
 
 // encodeLoadOrStoreSIMM9 encodes store/load instruction as one of post-index, pre-index or unscaled immediate as in
 // https://developer.arm.com/documentation/ddi0596/2020-12/Index-by-Encoding/Loads-and-Stores?lang=en
-func encodeLoadOrStoreSIMM9(_22to32, _1011 uint32, rn, rt uint32, imm9 int64) uint32 {
+func encodeLoadOrStoreSIMM9(_22to32, _1011, rn, rt uint32, imm9 int64) uint32 {
 	return _22to32<<22 | (uint32(imm9)&0b111111111)<<12 | _1011<<10 | rn<<5 | rt
 }
 
@@ -1712,7 +1720,7 @@ func encodeAluRRR(op aluOp, rd, rn, rm uint32, _64bit, isRnSp bool) uint32 {
 
 // encodeLogicalShiftedRegister encodes as Logical (shifted register) in
 // https://developer.arm.com/documentation/ddi0596/2020-12/Index-by-Encoding/Data-Processing----Register?lang=en
-func encodeLogicalShiftedRegister(sf_opc uint32, shift_N uint32, rm uint32, imm6 uint32, rn, rd uint32) (ret uint32) {
+func encodeLogicalShiftedRegister(sf_opc, shift_N, rm, imm6, rn, rd uint32) (ret uint32) {
 	ret = sf_opc << 29
 	ret |= 0b01010 << 24
 	ret |= shift_N << 21
@@ -1720,25 +1728,25 @@ func encodeLogicalShiftedRegister(sf_opc uint32, shift_N uint32, rm uint32, imm6
 	ret |= imm6 << 10
 	ret |= rn << 5
 	ret |= rd
-	return
+	return ret
 }
 
 // encodeAddSubtractImmediate encodes as Add/subtract (immediate) in
 // https://developer.arm.com/documentation/ddi0596/2020-12/Index-by-Encoding/Data-Processing----Immediate?lang=en
-func encodeAddSubtractImmediate(sf_op_s uint32, sh uint32, imm12 uint32, rn, rd uint32) (ret uint32) {
+func encodeAddSubtractImmediate(sf_op_s, sh, imm12, rn, rd uint32) (ret uint32) {
 	ret = sf_op_s << 29
 	ret |= 0b100010 << 23
 	ret |= sh << 22
 	ret |= imm12 << 10
 	ret |= rn << 5
 	ret |= rd
-	return
+	return ret
 }
 
 // encodePreOrPostIndexLoadStorePair64 encodes as Load/store pair (pre/post-indexed) in
 // https://developer.arm.com/documentation/ddi0596/2021-12/Base-Instructions/LDP--Load-Pair-of-Registers-
 // https://developer.arm.com/documentation/ddi0596/2021-12/Base-Instructions/STP--Store-Pair-of-Registers-
-func encodePreOrPostIndexLoadStorePair64(pre bool, load bool, rn, rt, rt2 uint32, imm7 int64) (ret uint32) {
+func encodePreOrPostIndexLoadStorePair64(pre, load bool, rn, rt, rt2 uint32, imm7 int64) (ret uint32) {
 	if imm7%8 != 0 {
 		panic("imm7 for pair load/store must be a multiple of 8")
 	}
@@ -1754,7 +1762,7 @@ func encodePreOrPostIndexLoadStorePair64(pre bool, load bool, rn, rt, rt2 uint32
 	if pre {
 		ret |= 0b1 << 24
 	}
-	return
+	return ret
 }
 
 // encodeUnconditionalBranch encodes as B or BL instructions:
@@ -1770,7 +1778,7 @@ func encodeUnconditionalBranch(link bool, imm26 int64) (ret uint32) {
 	if link {
 		ret |= 0b1 << 31
 	}
-	return
+	return ret
 }
 
 // encodeCBZCBNZ encodes as either CBZ or CBNZ:
@@ -1786,21 +1794,21 @@ func encodeCBZCBNZ(rt uint32, nz bool, imm19 uint32, _64bit bool) (ret uint32) {
 	if _64bit {
 		ret |= 1 << 31
 	}
-	return
+	return ret
 }
 
 // encodeMoveWideImmediate encodes as either MOVZ, MOVN or MOVK, as Move wide (immediate) in
 // https://developer.arm.com/documentation/ddi0596/2020-12/Index-by-Encoding/Data-Processing----Immediate?lang=en
 //
 // "shift" must have been divided by 16 at this point.
-func encodeMoveWideImmediate(opc uint32, rd uint32, imm uint64, shift, _64bit uint32) (ret uint32) {
+func encodeMoveWideImmediate(opc, rd uint32, imm uint64, shift, _64bit uint32) (ret uint32) {
 	ret = rd
 	ret |= uint32(imm&0xffff) << 5
 	ret |= shift << 21
 	ret |= 0b100101 << 23
 	ret |= opc << 29
 	ret |= _64bit << 31
-	return
+	return ret
 }
 
 // encodeAluRRImm encodes as "Bitfield" in
@@ -1847,7 +1855,7 @@ func encodeAluRRImm(op aluOp, rd, rn, amount, _64bit uint32) uint32 {
 
 // encodeVecLanes encodes as Data Processing (Advanced SIMD across lanes) depending on vecOp in
 // https://developer.arm.com/documentation/ddi0596/2020-12/Index-by-Encoding/Data-Processing----Scalar-Floating-Point-and-Advanced-SIMD?lang=en
-func encodeVecLanes(op vecOp, rd uint32, rn uint32, arr vecArrangement) uint32 {
+func encodeVecLanes(op vecOp, rd, rn uint32, arr vecArrangement) uint32 {
 	var u, q, size, opcode uint32
 	switch arr {
 	case vecArrangement8B:
@@ -1878,7 +1886,7 @@ func encodeVecLanes(op vecOp, rd uint32, rn uint32, arr vecArrangement) uint32 {
 
 // encodeVecLanes encodes as Data Processing (Advanced SIMD scalar shift by immediate) depending on vecOp in
 // https://developer.arm.com/documentation/ddi0596/2020-12/Index-by-Encoding/Data-Processing----Scalar-Floating-Point-and-Advanced-SIMD?lang=en
-func encodeVecShiftImm(op vecOp, rd uint32, rn, amount uint32, arr vecArrangement) uint32 {
+func encodeVecShiftImm(op vecOp, rd, rn, amount uint32, arr vecArrangement) uint32 {
 	var u, q, immh, immb, opcode uint32
 	switch op {
 	case vecOpSshll:
@@ -2279,7 +2287,7 @@ func encodeRet() uint32 {
 	return 0b1101011001011111<<16 | regNumberInEncoding[lr]<<5
 }
 
-func encodeAtomicRmw(op atomicRmwOp, rs, rt, rn uint32, size uint32) uint32 {
+func encodeAtomicRmw(op atomicRmwOp, rs, rt, rn, size uint32) uint32 {
 	var _31to21, _15to10, sz uint32
 
 	switch size {
@@ -2311,7 +2319,7 @@ func encodeAtomicRmw(op atomicRmwOp, rs, rt, rn uint32, size uint32) uint32 {
 	return _31to21<<21 | rs<<16 | _15to10<<10 | rn<<5 | rt
 }
 
-func encodeAtomicCas(rs, rt, rn uint32, size uint32) uint32 {
+func encodeAtomicCas(rs, rt, rn, size uint32) uint32 {
 	var _31to21, _15to10, sz uint32
 
 	switch size {
