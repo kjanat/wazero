@@ -9,7 +9,9 @@ import (
 	goruntime "runtime"
 	"testing"
 
-	"github.com/kjanat/wazero/internal/platform"
+	"github.com/kjanat/wazero/api"
+	"github.com/kjanat/wazero/internal/filecache"
+	"github.com/kjanat/wazero/internal/testing/binaryencoding"
 	"github.com/kjanat/wazero/internal/testing/require"
 	"github.com/kjanat/wazero/internal/wasm"
 )
@@ -39,11 +41,7 @@ func TestCompilationCache(t *testing.T) {
 			}}})
 		require.NoError(t, err)
 
-		// add interpreter first, to ensure compiler support isn't order dependent
-		eng := foo.cache.engs[engineKindInterpreter]
-		if platform.CompilerSupported() {
-			eng = foo.cache.engs[engineKindCompiler]
-		}
+		eng := foo.store.Engine
 
 		// Try compiling.
 		compiled, err := foo.CompileModule(ctx, facWasm)
@@ -131,6 +129,43 @@ func TestCompilationCache(t *testing.T) {
 		require.Equal(t, compiledModule0.compiledEngine, compiledModule1.compiledEngine)
 		require.Equal(t, compiledModule1.compiledEngine, compiledModule2.compiledEngine)
 	})
+}
+
+func TestCompilationCacheMixedCoreFeatures(t *testing.T) {
+	ctx := t.Context()
+	c := NewCompilationCache()
+	defer c.Close(ctx)
+	config := NewRuntimeConfigInterpreter().WithCompilationCache(c)
+	v1 := NewRuntimeWithConfig(ctx, config.WithCoreFeatures(api.CoreFeaturesV1)).(*runtime)
+	defer v1.Close(ctx)
+	v2 := NewRuntimeWithConfig(ctx, config.WithCoreFeatures(api.CoreFeaturesV2)).(*runtime)
+	defer v2.Close(ctx)
+	otherV2 := NewRuntimeWithConfig(ctx, config.WithCoreFeatures(api.CoreFeaturesV2)).(*runtime)
+	defer otherV2.Close(ctx)
+
+	// The first runtime's engine must not constrain a later runtime's features.
+	// This block returns two results. Unlike a multi-result function, it
+	// exercises the interpreter's own feature check for block types.
+	bin := binaryencoding.EncodeModule(&wasm.Module{
+		TypeSection:     []wasm.FunctionType{{}, {Results: []wasm.ValueType{wasm.ValueTypeI32, wasm.ValueTypeI32}}},
+		FunctionSection: []wasm.Index{0},
+		CodeSection: []wasm.Code{{Body: []byte{
+			wasm.OpcodeBlock, 1,
+			wasm.OpcodeI32Const, 0,
+			wasm.OpcodeI32Const, 0,
+			wasm.OpcodeEnd,
+			wasm.OpcodeDrop, wasm.OpcodeDrop,
+			wasm.OpcodeEnd,
+		}}},
+	})
+	_, err := v2.Instantiate(ctx, bin)
+	require.NoError(t, err)
+	if v1.store.Engine == v2.store.Engine {
+		t.Fatal("different feature sets share an engine")
+	}
+	if v2.store.Engine != otherV2.store.Engine {
+		t.Fatal("matching feature sets do not share an engine")
+	}
 }
 
 func getCacheSharedRuntimes(ctx context.Context, t *testing.T) (foo, bar *runtime) {
@@ -222,24 +257,17 @@ func requireChdirToTemp(t *testing.T) (string, string) {
 }
 
 func TestCache_Close(t *testing.T) {
-	t.Run("all engines", func(t *testing.T) {
-		c := &cache{engs: [engineKindCount]wasm.Engine{&mockEngine{}, &mockEngine{}}}
-		err := c.Close(testCtx)
-		require.NoError(t, err)
-		for i := range engineKindCount {
-			require.True(t, c.engs[i].(*mockEngine).closed)
-		}
-	})
-	t.Run("only interp", func(t *testing.T) {
-		c := &cache{engs: [engineKindCount]wasm.Engine{nil, &mockEngine{}}}
-		err := c.Close(testCtx)
-		require.NoError(t, err)
-		require.True(t, c.engs[engineKindInterpreter].(*mockEngine).closed)
-	})
-	t.Run("only compiler", func(t *testing.T) {
-		c := &cache{engs: [engineKindCount]wasm.Engine{&mockEngine{}, nil}}
-		err := c.Close(testCtx)
-		require.NoError(t, err)
-		require.True(t, c.engs[engineKindCompiler].(*mockEngine).closed)
-	})
+	c := &cache{}
+	factory := func(context.Context, api.CoreFeatures, filecache.Cache) wasm.Engine { return &mockEngine{} }
+	compiler := c.initEngine(engineKindCompiler, factory, testCtx, api.CoreFeaturesV1)
+	otherCompiler := c.initEngine(engineKindCompiler, factory, testCtx, api.CoreFeaturesV2)
+	if otherCompiler != compiler {
+		t.Fatal("compiler engine is not shared")
+	}
+	v1 := c.initEngine(engineKindInterpreter, factory, testCtx, api.CoreFeaturesV1)
+	v2 := c.initEngine(engineKindInterpreter, factory, testCtx, api.CoreFeaturesV2)
+	require.NoError(t, c.Close(testCtx))
+	for _, engine := range []wasm.Engine{compiler, v1, v2} {
+		require.True(t, engine.(*mockEngine).closed)
+	}
 }
