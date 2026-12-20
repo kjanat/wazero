@@ -84,6 +84,10 @@ jobs:
       # Since -short is not added in the scratch tests, all the tests are run in CI in practice.
       - run: make test go_test_options='-timeout 20m -race -short'
 
+      - name: Check runtime engine linkage
+        if: runner.os == 'Linux'
+        run: go test -tags=linker ./internal/integration_test/linker
+
       - name: "Generate coverage report" # only once (not per OS)
         if: runner.os == 'Linux'
         run: make coverage
