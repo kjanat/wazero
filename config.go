@@ -13,6 +13,8 @@ import (
 
 	"github.com/kjanat/wazero/api"
 	experimentalsys "github.com/kjanat/wazero/experimental/sys"
+	"github.com/kjanat/wazero/internal/engine/interpreter"
+	"github.com/kjanat/wazero/internal/engine/wazevo"
 	"github.com/kjanat/wazero/internal/filecache"
 	"github.com/kjanat/wazero/internal/internalapi"
 	"github.com/kjanat/wazero/internal/platform"
@@ -176,6 +178,8 @@ type RuntimeConfig interface {
 func NewRuntimeConfig() RuntimeConfig {
 	ret := engineLessConfig.clone()
 	ret.engineKind = engineKindAuto
+	ret.engines[engineKindCompiler] = wazevo.NewEngine
+	ret.engines[engineKindInterpreter] = interpreter.NewEngine
 	return ret
 }
 
@@ -188,6 +192,7 @@ type runtimeConfig struct {
 	engineKind            engineKind
 	dwarfDisabled         bool // negative as defaults to enabled
 	newEngine             newEngine
+	engines               [engineKindCount]newEngine
 	cache                 CompilationCache
 	storeCustomSections   bool
 	ensureTermination     bool
@@ -236,6 +241,7 @@ const (
 func NewRuntimeConfigCompiler() RuntimeConfig {
 	ret := engineLessConfig.clone()
 	ret.engineKind = engineKindCompiler
+	ret.engines[engineKindCompiler] = wazevo.NewEngine
 	return ret
 }
 
@@ -243,6 +249,7 @@ func NewRuntimeConfigCompiler() RuntimeConfig {
 func NewRuntimeConfigInterpreter() RuntimeConfig {
 	ret := engineLessConfig.clone()
 	ret.engineKind = engineKindInterpreter
+	ret.engines[engineKindInterpreter] = interpreter.NewEngine
 	return ret
 }
 

@@ -672,3 +672,21 @@ func TestNewRuntimeConfig(t *testing.T) {
 	// Ensures if the correct engine is selected.
 	require.Equal(t, engineKindAuto, c.engineKind)
 }
+
+func TestRuntimeConfigEngineFactories(t *testing.T) {
+	for _, tc := range []struct {
+		name                  string
+		config                RuntimeConfig
+		compiler, interpreter bool
+	}{
+		{"auto", NewRuntimeConfig(), true, true},
+		{"compiler", NewRuntimeConfigCompiler(), true, false},
+		{"interpreter", NewRuntimeConfigInterpreter(), false, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			cfg := tc.config.WithDebugInfoEnabled(false).(*runtimeConfig)
+			require.Equal(t, tc.compiler, cfg.engines[engineKindCompiler] != nil)
+			require.Equal(t, tc.interpreter, cfg.engines[engineKindInterpreter] != nil)
+		})
+	}
+}
