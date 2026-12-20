@@ -94,7 +94,7 @@ func (noopStdioFile) IsDir() (bool, experimentalsys.Errno) {
 }
 
 // Close implements the same method as documented on sys.File
-func (noopStdioFile) Close() (errno experimentalsys.Errno) { return }
+func (noopStdioFile) Close() (errno experimentalsys.Errno) { return errno }
 
 func stdinFileEntry(r io.Reader) (*FileEntry, error) {
 	if r == nil {

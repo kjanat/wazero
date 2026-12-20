@@ -233,7 +233,7 @@ func boolToByte(b bool) (ret byte) {
 	if b {
 		ret = 1
 	}
-	return
+	return ret
 }
 
 // typeOfFunction returns the wasm.FunctionType for the given function space index or nil.
@@ -512,7 +512,7 @@ func (m *Module) declaredFunctionIndexes(enabledFeatures api.CoreFeatures) (ret 
 
 		if initErr != nil {
 			err = fmt.Errorf("%s[%d] failed to initialize: %w", SectionIDName(SectionIDGlobal), i, initErr)
-			return
+			return ret, err
 		}
 	}
 
@@ -532,7 +532,7 @@ func (m *Module) declaredFunctionIndexes(enabledFeatures api.CoreFeatures) (ret 
 			)
 		}
 	}
-	return
+	return ret, err
 }
 
 func (m *Module) funcDesc(sectionID SectionID, sectionIndex Index) string {
@@ -682,7 +682,7 @@ func (m *Module) validateDataCountSection() (err error) {
 		err = fmt.Errorf("data count section (%d) doesn't match the length of data section (%d)",
 			*m.DataCountSection, len(m.DataSection))
 	}
-	return
+	return err
 }
 
 func (m *ModuleInstance) buildTags(module *Module) {
@@ -713,7 +713,7 @@ func (m *ModuleInstance) buildGlobals(module *Module, funcRefResolver func(funcI
 	}
 }
 
-func (m *Module) resolveConstExprGlobalType(enabledFeatures api.CoreFeatures, sectionID SectionID, sectionIdx Index, idx Index) (ValueType, error) {
+func (m *Module) resolveConstExprGlobalType(enabledFeatures api.CoreFeatures, sectionID SectionID, sectionIdx, idx Index) (ValueType, error) {
 	if idx < m.ImportGlobalCount {
 		// Imports are not exclusively globals. This is the current global index in the loop.
 		cur := uint32(0)
@@ -843,7 +843,7 @@ func (f *FunctionType) CacheNumInUint64() {
 }
 
 // EqualsSignature returns true if the function type has the same parameters and results.
-func (f *FunctionType) EqualsSignature(params []ValueType, results []ValueType) bool {
+func (f *FunctionType) EqualsSignature(params, results []ValueType) bool {
 	return slices.Equal(f.Params, params) && slices.Equal(f.Results, results)
 }
 
@@ -1112,14 +1112,14 @@ func (m *Module) AllDeclarations() (functions []Index, globals []GlobalType, mem
 	if m.MemorySection != nil {
 		if memory != nil { // shouldn't be possible due to Validate
 			err = errors.New("at most one table allowed in module")
-			return
+			return functions, globals, memory, tables, tags, err
 		}
 		memory = m.MemorySection
 	}
 	if m.TableSection != nil {
 		tables = append(tables, m.TableSection...)
 	}
-	return
+	return functions, globals, memory, tables, tags, err
 }
 
 // SectionID identifies the sections of a Module in the WebAssembly 1.0 (20191205) Binary Format.

@@ -60,7 +60,7 @@ func _greeting(ptr, size uint32) (ptrSize uint64) {
 
 // ptrToString returns a string from WebAssembly compatible numeric types
 // representing its pointer and length.
-func ptrToString(ptr uint32, size uint32) string {
+func ptrToString(ptr, size uint32) string {
 	return unsafe.String((*byte)(unsafe.Pointer(uintptr(ptr))), size)
 }
 

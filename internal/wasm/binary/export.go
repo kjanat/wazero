@@ -10,13 +10,13 @@ import (
 
 func decodeExport(r *bytes.Reader, ret *wasm.Export) (err error) {
 	if ret.Name, _, err = decodeUTF8(r, "export name"); err != nil {
-		return
+		return err
 	}
 
 	b, err := r.ReadByte()
 	if err != nil {
 		err = fmt.Errorf("error decoding export kind: %w", err)
-		return
+		return err
 	}
 
 	ret.Type = b
@@ -28,5 +28,5 @@ func decodeExport(r *bytes.Reader, ret *wasm.Export) (err error) {
 	default:
 		err = fmt.Errorf("%w: invalid byte for exportdesc: %#x", ErrInvalidByte, b)
 	}
-	return
+	return err
 }

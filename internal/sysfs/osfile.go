@@ -50,7 +50,7 @@ type osFile struct {
 func (f *osFile) cachedStat() (dev uint64, ino sys.Inode, isDir bool, errno experimentalsys.Errno) {
 	if f.cachedSt == nil {
 		if _, errno = f.Stat(); errno != 0 {
-			return
+			return dev, ino, isDir, errno
 		}
 	}
 	return f.cachedSt.dev, f.cachedSt.ino, f.cachedSt.isDir, 0
@@ -200,7 +200,7 @@ func (f *osFile) Read(buf []byte) (n int, errno experimentalsys.Errno) {
 		// Defer validation overhead until we've already had an error.
 		errno = fileError(f, f.closed, errno)
 	}
-	return
+	return n, errno
 }
 
 // Pread implements the same method as documented on sys.File
@@ -209,7 +209,7 @@ func (f *osFile) Pread(buf []byte, off int64) (n int, errno experimentalsys.Errn
 		// Defer validation overhead until we've already had an error.
 		errno = fileError(f, f.closed, errno)
 	}
-	return
+	return n, errno
 }
 
 // Seek implements the same method as documented on sys.File
@@ -225,7 +225,7 @@ func (f *osFile) Seek(offset int64, whence int) (newOffset int64, errno experime
 			f.reopenDir = true
 		}
 	}
-	return
+	return newOffset, errno
 }
 
 // Poll implements the same method as documented on experimentalsys.Pollable
@@ -239,14 +239,14 @@ func (f *osFile) Readdir(n int) (dirents []experimentalsys.Dirent, errno experim
 	if f.reopenDir { // re-open the directory if needed.
 		f.reopenDir = false
 		if errno = adjustReaddirErr(f, f.closed, f.reopen()); errno != 0 {
-			return
+			return dirents, errno
 		}
 	}
 
 	if dirents, errno = readdirnames(f.file, f.path, n, lstat); errno != 0 {
 		errno = adjustReaddirErr(f, f.closed, errno)
 	}
-	return
+	return dirents, errno
 }
 
 // Write implements the same method as documented on sys.File
@@ -260,7 +260,7 @@ func (f *osFile) Write(buf []byte) (n int, errno experimentalsys.Errno) {
 		// Defer validation overhead until we've already had an error.
 		errno = fileError(f, f.closed, errno)
 	}
-	return
+	return n, errno
 }
 
 // Pwrite implements the same method as documented on sys.File
@@ -269,7 +269,7 @@ func (f *osFile) Pwrite(buf []byte, off int64) (n int, errno experimentalsys.Err
 		// Defer validation overhead until we've already had an error.
 		errno = fileError(f, f.closed, errno)
 	}
-	return
+	return n, errno
 }
 
 // Truncate implements the same method as documented on sys.File
@@ -281,7 +281,7 @@ func (f *osFile) Truncate(size int64) (errno experimentalsys.Errno) {
 		// Defer validation overhead until we've already had an error.
 		errno = fileError(f, f.closed, errno)
 	}
-	return
+	return errno
 }
 
 // Sync implements the same method as documented on sys.File

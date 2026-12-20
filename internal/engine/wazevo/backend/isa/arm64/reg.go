@@ -290,7 +290,7 @@ func formatVRegSized(r regalloc.VReg, size byte) (ret string) {
 			panic(fmt.Sprintf("BUG: invalid register type: %d for %s", r.RegType(), r))
 		}
 	}
-	return
+	return ret
 }
 
 func formatVRegWidthVec(r regalloc.VReg, width vecArrangement) (ret string) {
@@ -302,7 +302,7 @@ func formatVRegWidthVec(r regalloc.VReg, width vecArrangement) (ret string) {
 		id = fmt.Sprintf("%d?", r.ID())
 	}
 	ret = fmt.Sprintf("%s%s", wspec, id)
-	return
+	return ret
 }
 
 func formatVRegVec(r regalloc.VReg, arr vecArrangement, index vecIndex) (ret string) {
@@ -314,7 +314,7 @@ func formatVRegVec(r regalloc.VReg, arr vecArrangement, index vecIndex) (ret str
 	if index != vecIndexNone {
 		ret += fmt.Sprintf("[%d]", index)
 	}
-	return
+	return ret
 }
 
 func regTypeToRegisterSizeInBits(r regalloc.RegType) byte {

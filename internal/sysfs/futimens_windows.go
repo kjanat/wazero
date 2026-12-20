@@ -30,7 +30,7 @@ func futimens(fd uintptr, atim, mtim int64) error {
 func timespecToFiletime(atim, mtim int64) (a, w *syscall.Filetime) {
 	a = timespecToFileTime(atim)
 	w = timespecToFileTime(mtim)
-	return
+	return a, w
 }
 
 func timespecToFileTime(tim int64) *syscall.Filetime {

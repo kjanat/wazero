@@ -336,7 +336,7 @@ func (m *machine) allocateBrTarget() (nop *instruction, l label) {
 	nop.asNop0WithLabel(l)
 	pos := m.labelPositionPool.GetOrAllocate(int(l))
 	pos.begin, pos.end = nop, nop
-	return
+	return nop, l
 }
 
 // allocateInstr allocates an instruction.
@@ -655,5 +655,5 @@ func (m *machine) addJmpTableTarget(targets ssa.Values) (index int) {
 		target := m.compiler.SSABuilder().BasicBlock(ssa.BasicBlockID(targetBlockID))
 		m.jmpTableTargets[index] = append(m.jmpTableTargets[index], uint32(target.ID()))
 	}
-	return
+	return index
 }

@@ -162,7 +162,8 @@ var (
 				wasm.OpcodeI64Rotl,
 
 				wasm.OpcodeEnd,
-			}, nil),
+			}, nil,
+		),
 	}
 	DivUReturn32 = TestCase{
 		Name: "div return unsigned 32",
@@ -181,7 +182,8 @@ var (
 				wasm.OpcodeI32RemU,
 
 				wasm.OpcodeEnd,
-			}, nil),
+			}, nil,
+		),
 	}
 	DivUReturn64 = TestCase{
 		Name: "div return unsigned 64",
@@ -200,7 +202,8 @@ var (
 				wasm.OpcodeI64RemU,
 
 				wasm.OpcodeEnd,
-			}, nil),
+			}, nil,
+		),
 	}
 	DivSReturn32 = TestCase{
 		Name: "div return signed 32",
@@ -219,7 +222,8 @@ var (
 				wasm.OpcodeI32RemS,
 
 				wasm.OpcodeEnd,
-			}, nil),
+			}, nil,
+		),
 	}
 	DivSReturn32_weird = TestCase{
 		Name: "div return signed 32",
@@ -238,7 +242,8 @@ var (
 				wasm.OpcodeI32DivS,
 
 				wasm.OpcodeEnd,
-			}, nil),
+			}, nil,
+		),
 	}
 
 	DivSReturn64 = TestCase{
@@ -258,7 +263,8 @@ var (
 				wasm.OpcodeI64RemS,
 
 				wasm.OpcodeEnd,
-			}, nil),
+			}, nil,
+		),
 	}
 	Locals       = TestCase{Name: "locals", Module: SingleFunctionModule(vv, []byte{wasm.OpcodeEnd}, []wasm.ValueType{i32, i64, f32, f64})}
 	LocalsParams = TestCase{

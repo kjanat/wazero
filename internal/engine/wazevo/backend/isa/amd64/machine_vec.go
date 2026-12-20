@@ -12,7 +12,7 @@ var swizzleMask = [16]byte{
 	0x70, 0x70, 0x70, 0x70, 0x70, 0x70, 0x70, 0x70,
 }
 
-func (m *machine) lowerSwizzle(x, y ssa.Value, ret ssa.Value) {
+func (m *machine) lowerSwizzle(x, y, ret ssa.Value) {
 	masklabel := m.getOrAllocateConstLabel(&m.constSwizzleMaskConstIndex, swizzleMask[:])
 
 	// Load mask to maskReg.

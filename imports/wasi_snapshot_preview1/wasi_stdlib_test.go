@@ -263,7 +263,7 @@ func compileAndRunWithPreStart(t *testing.T, ctx context.Context, config wazero.
 	}
 
 	console = consoleBuf.String()
-	return
+	return console
 }
 
 func Test_Poll(t *testing.T) {

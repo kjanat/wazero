@@ -107,7 +107,7 @@ func decodeImportSection(
 	vs, err := decodeVecSize(r)
 	if err != nil {
 		err = fmt.Errorf("get size of vector: %w", err)
-		return
+		return result, perModule, funcCount, globalCount, memoryCount, tableCount, tagCount, err
 	}
 
 	perModule = make(map[string][]*wasm.Import)
@@ -115,7 +115,7 @@ func decodeImportSection(
 	for i := range vs {
 		imp := &result[i]
 		if err = decodeImport(r, i, memorySizer, memoryLimitPages, enabledFeatures, imp); err != nil {
-			return
+			return result, perModule, funcCount, globalCount, memoryCount, tableCount, tagCount, err
 		}
 		switch imp.Type {
 		case wasm.ExternTypeFunc:
@@ -136,7 +136,7 @@ func decodeImportSection(
 		}
 		perModule[imp.Module] = append(perModule[imp.Module], imp)
 	}
-	return
+	return result, perModule, funcCount, globalCount, memoryCount, tableCount, tagCount, err
 }
 
 func decodeFunctionSection(r *bytes.Reader) ([]uint32, error) {

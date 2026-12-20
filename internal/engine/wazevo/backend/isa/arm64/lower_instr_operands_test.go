@@ -78,7 +78,7 @@ func TestMachine_getOperand_NR(t *testing.T) {
 				builder.InsertInstruction(instr)
 				def = backend.SSAValueDefinition{Instr: instr, V: instr.Return()}
 				ctx.vRegCounter = 99
-				return
+				return def, mode
 			},
 			exp: operandNR(regalloc.VReg(100).SetRegType(regalloc.RegTypeInt)),
 			instructions: []string{
@@ -97,7 +97,7 @@ func TestMachine_getOperand_NR(t *testing.T) {
 				_, rs := c.Returns()
 				ctx.vRegMap[rs[1]] = regalloc.VReg(50)
 				def = backend.SSAValueDefinition{Instr: c, V: rs[1]}
-				return
+				return def, mode
 			},
 			exp: operandNR(regalloc.VReg(50)),
 		},
@@ -150,7 +150,7 @@ func TestMachine_getOperand_SR_NR(t *testing.T) {
 			require.True(t, ishl.Lowered())
 			require.True(t, amount.Lowered())
 		}
-		return
+		return def, mode, verify
 	}
 
 	for _, tc := range []struct {
@@ -245,7 +245,7 @@ func TestMachine_getOperand_SR_NR(t *testing.T) {
 					require.True(t, ishl.Lowered())
 					require.True(t, amount.Lowered())
 				}
-				return
+				return def, mode, verify
 			},
 			exp: operandSR(regalloc.VReg(1234), 13, shiftOpLSL),
 		},
@@ -275,7 +275,7 @@ func TestMachine_getOperand_SR_NR(t *testing.T) {
 					require.True(t, ishl.Lowered())
 					require.True(t, amount.Lowered())
 				}
-				return
+				return def, mode, verify
 			},
 			exp:          operandSR(regalloc.VReg(100).SetRegType(regalloc.RegTypeInt), 14, shiftOpLSL),
 			instructions: []string{"orr x100?, xzr, #0xff"},
@@ -285,7 +285,7 @@ func TestMachine_getOperand_SR_NR(t *testing.T) {
 			setup: func(ctx *mockCompiler, builder ssa.Builder, m *machine) (def backend.SSAValueDefinition, mode extMode, verify func(t *testing.T)) {
 				def, mode, _ = ishlWithConstAmount(ctx, builder, m)
 				ctx.currentGID = 1230
-				return
+				return def, mode, verify
 			},
 			exp: operandNR(regalloc.VReg(10)),
 		},
@@ -294,7 +294,7 @@ func TestMachine_getOperand_SR_NR(t *testing.T) {
 			setup: func(ctx *mockCompiler, builder ssa.Builder, m *machine) (def backend.SSAValueDefinition, mode extMode, verify func(t *testing.T)) {
 				def, mode, _ = ishlWithConstAmount(ctx, builder, m)
 				def.RefCount = 10
-				return
+				return def, mode, verify
 			},
 			exp: operandNR(regalloc.VReg(10)),
 		},
@@ -626,7 +626,7 @@ func TestMachine_getOperand_Imm12_ER_SR_NR(t *testing.T) {
 				builder.InsertInstruction(cinst)
 				def = backend.SSAValueDefinition{Instr: cinst}
 				ctx.currentGID = 0xff // const can be merged anytime, regardless of the group id.
-				return
+				return def, mode
 			},
 			exp: operandImm12(0xfff, 0),
 		},
@@ -638,7 +638,7 @@ func TestMachine_getOperand_Imm12_ER_SR_NR(t *testing.T) {
 				builder.InsertInstruction(cinst)
 				def = backend.SSAValueDefinition{Instr: cinst}
 				ctx.currentGID = 0xff // const can be merged anytime, regardless of the group id.
-				return
+				return def, mode
 			},
 			exp: operandImm12(0xabc, 1),
 		},
@@ -680,7 +680,7 @@ func TestMachine_getOperand_MaybeNegatedImm12_ER_SR_NR(t *testing.T) {
 				builder.InsertInstruction(cinst)
 				def = backend.SSAValueDefinition{Instr: cinst}
 				ctx.currentGID = 0xff // const can be merged anytime, regardless of the group id.
-				return
+				return def, mode
 			},
 			exp: operandImm12(0xfff, 0),
 		},
@@ -693,7 +693,7 @@ func TestMachine_getOperand_MaybeNegatedImm12_ER_SR_NR(t *testing.T) {
 				builder.InsertInstruction(cinst)
 				def = backend.SSAValueDefinition{Instr: cinst, V: cinst.Return()}
 				ctx.currentGID = 0xff // const can be merged anytime, regardless of the group id.
-				return
+				return def, mode
 			},
 			exp:        operandImm12(1, 0),
 			expNegated: true,
@@ -706,7 +706,7 @@ func TestMachine_getOperand_MaybeNegatedImm12_ER_SR_NR(t *testing.T) {
 				builder.InsertInstruction(cinst)
 				def = backend.SSAValueDefinition{Instr: cinst}
 				ctx.currentGID = 0xff // const can be merged anytime, regardless of the group id.
-				return
+				return def, mode
 			},
 			exp: operandImm12(0xabc, 1),
 		},
@@ -719,7 +719,7 @@ func TestMachine_getOperand_MaybeNegatedImm12_ER_SR_NR(t *testing.T) {
 				builder.InsertInstruction(cinst)
 				def = backend.SSAValueDefinition{Instr: cinst, V: cinst.Return()}
 				ctx.currentGID = 0xff // const can be merged anytime, regardless of the group id.
-				return
+				return def, mode
 			},
 			exp:        operandImm12(0xabc, 1),
 			expNegated: true,

@@ -39,7 +39,7 @@ func Test_maybeInvertBranch(t *testing.T) {
 				inst.opcode = OpcodeBrTable
 				now.currentInstr = inst
 				verify = func(t *testing.T) { require.Equal(t, OpcodeBrTable, inst.opcode) }
-				return
+				return now, next, verify
 			},
 		},
 		{
@@ -51,7 +51,7 @@ func Test_maybeInvertBranch(t *testing.T) {
 					tail := now.currentInstr
 					require.Equal(t, OpcodeJump, tail.opcode)
 				}
-				return
+				return now, next, verify
 			},
 		},
 		{
@@ -68,7 +68,7 @@ func Test_maybeInvertBranch(t *testing.T) {
 					require.Equal(t, OpcodeJump, tail.opcode)
 					require.Equal(t, prev, tail.prev)
 				}
-				return
+				return now, next, verify
 			},
 		},
 		{
@@ -85,7 +85,7 @@ func Test_maybeInvertBranch(t *testing.T) {
 					require.Equal(t, OpcodeBrz, conditionalBr.opcode) // intact.
 					require.Equal(t, conditionalBr, tail.prev)
 				}
-				return
+				return now, next, verify
 			},
 		},
 		{
@@ -101,7 +101,7 @@ func Test_maybeInvertBranch(t *testing.T) {
 					require.Equal(t, OpcodeBrz, conditionalBr.opcode) // intact.
 					require.Equal(t, conditionalBr, tail.prev)
 				}
-				return
+				return now, next, verify
 			},
 		},
 		{
@@ -129,7 +129,7 @@ func Test_maybeInvertBranch(t *testing.T) {
 					require.Equal(t, tail, loopHeader.preds[0].branch)
 					require.Equal(t, conditionalBr, next.preds[0].branch)
 				}
-				return
+				return now, next, verify
 			},
 			exp: true,
 		},
@@ -158,7 +158,7 @@ func Test_maybeInvertBranch(t *testing.T) {
 					require.Equal(t, conditionalBr, nowTarget.preds[0].branch)
 					require.Equal(t, tail, next.preds[0].branch)
 				}
-				return
+				return now, next, verify
 			},
 			exp: true,
 		},

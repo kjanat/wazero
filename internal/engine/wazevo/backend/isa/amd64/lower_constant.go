@@ -12,7 +12,7 @@ func (m *machine) lowerConstant(instr *ssa.Instruction) (vr regalloc.VReg) {
 
 	vr = m.c.AllocateVReg(valType)
 	m.insertLoadConstant(instr, vr)
-	return
+	return vr
 }
 
 // InsertLoadConstantBlockArg implements backend.Machine.

@@ -296,7 +296,7 @@ func TestInterpreter_CallEngine_callNativeFunc_signExtend(t *testing.T) {
 		case wasm.OpcodeI64Extend32S:
 			kind = operationKindSignExtend64From32
 		}
-		return
+		return kind
 	}
 	t.Run("32bit", func(t *testing.T) {
 		tests := []struct {

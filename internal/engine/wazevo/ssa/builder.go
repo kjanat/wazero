@@ -331,7 +331,7 @@ func (b *builder) Signatures() (ret []*Signature) {
 	sort.Slice(ret, func(i, j int) bool {
 		return ret[i].ID < ret[j].ID
 	})
-	return
+	return ret
 }
 
 // SetCurrentSourceOffset implements Builder.SetCurrentSourceOffset.
@@ -348,7 +348,7 @@ func (b *builder) usedSignatures() (ret []*Signature) {
 	sort.Slice(ret, func(i, j int) bool {
 		return ret[i].ID < ret[j].ID
 	})
-	return
+	return ret
 }
 
 // ResolveSignature implements Builder.ResolveSignature.
@@ -451,7 +451,7 @@ func (b *builder) allocateValue(typ Type) (v Value) {
 	v = Value(b.nextValueID)
 	v = v.setType(typ)
 	b.nextValueID++
-	return
+	return v
 }
 
 // FindValueInLinearPath implements Builder.FindValueInLinearPath.
@@ -745,7 +745,7 @@ func (b *builder) entryBlk() *basicBlock {
 
 // isDominatedBy returns true if the given block `n` is dominated by the given block `d`.
 // Before calling this, the builder must pass by passCalculateImmediateDominators.
-func (b *builder) isDominatedBy(n *basicBlock, d *basicBlock) bool {
+func (b *builder) isDominatedBy(n, d *basicBlock) bool {
 	if len(b.dominators) == 0 {
 		panic("BUG: passCalculateImmediateDominators must be called before calling isDominatedBy")
 	}

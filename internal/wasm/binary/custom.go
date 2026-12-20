@@ -18,5 +18,5 @@ func decodeCustomSection(r *bytes.Reader, name string, limit uint64) (result *wa
 		Data: buf,
 	}
 
-	return
+	return result, err
 }

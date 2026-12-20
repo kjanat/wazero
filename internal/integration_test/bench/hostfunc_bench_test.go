@@ -125,7 +125,7 @@ func TestBenchmarkFunctionCall(t *testing.T) {
 func getCallEngine(m *wasm.ModuleInstance, name string) (ce api.Function) {
 	exp := m.Exports[name]
 	ce = m.Engine.NewFunction(exp.Index)
-	return
+	return ce
 }
 
 func setupHostCallBench(requireNoError func(error)) *wasm.ModuleInstance {

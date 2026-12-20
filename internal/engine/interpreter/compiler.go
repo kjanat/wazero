@@ -100,7 +100,7 @@ func (c *controlFrames) pop() (frame *controlFrame) {
 	// at module validation phase.
 	frame = c.top()
 	c.frames = c.frames[:len(c.frames)-1]
-	return
+	return frame
 }
 
 func (c *controlFrames) push(frame controlFrame) {
@@ -984,7 +984,8 @@ operatorSwitch:
 			c.emit(newOperationSet(depth+2, isVector))
 		} else {
 			c.emit(
-				newOperationPick(0, isVector))
+				newOperationPick(0, isVector),
+			)
 			c.emit(newOperationSet(depth+1, isVector))
 		}
 	case wasm.OpcodeGlobalGet:
@@ -3644,7 +3645,7 @@ operatorSwitch:
 func (c *compiler) nextFrameID() (id uint32) {
 	id = c.currentFrameID + 1
 	c.currentFrameID++
-	return
+	return id
 }
 
 func (c *compiler) applyToStack(opcode wasm.Opcode) (index uint32, err error) {
@@ -3728,7 +3729,7 @@ func (c *compiler) applyToStack(opcode wasm.Opcode) (index uint32, err error) {
 
 func (c *compiler) stackPeek() (ret unsignedType) {
 	ret = c.stack[len(c.stack)-1]
-	return
+	return ret
 }
 
 func (c *compiler) stackSwitchAt(frame *controlFrame) {
@@ -3744,7 +3745,7 @@ func (c *compiler) stackPop() (ret unsignedType) {
 	ret = c.stack[len(c.stack)-1]
 	c.stack = c.stack[:len(c.stack)-1]
 	c.stackLenInUint64 -= 1 + int(unsignedTypeV128&ret>>2)
-	return
+	return ret
 }
 
 func (c *compiler) stackPush(ts unsignedType) {
@@ -3815,7 +3816,7 @@ func (c *compiler) localType(index wasm.Index) (t wasm.ValueType) {
 	} else {
 		t = c.localTypes[index-params]
 	}
-	return
+	return t
 }
 
 // getFrameDropRange returns the range (starting from top of the stack) that spans across the (uint64) stack. The range is
@@ -3869,7 +3870,7 @@ func (c *compiler) parseCatchClause() (kind byte, tagIdx, labelIdx uint32, err e
 		tagIdx, n, err = leb128.LoadUint32(c.body[c.pc:])
 		if err != nil {
 			err = fmt.Errorf("reading catch tag index: %w", err)
-			return
+			return kind, tagIdx, labelIdx, err
 		}
 		c.pc += n - 1
 	}
@@ -3877,8 +3878,8 @@ func (c *compiler) parseCatchClause() (kind byte, tagIdx, labelIdx uint32, err e
 	labelIdx, n, err = leb128.LoadUint32(c.body[c.pc:])
 	if err != nil {
 		err = fmt.Errorf("reading catch label index: %w", err)
-		return
+		return kind, tagIdx, labelIdx, err
 	}
 	c.pc += n - 1
-	return
+	return kind, tagIdx, labelIdx, err
 }

@@ -264,7 +264,7 @@ func (m *ModuleInstance) validateData(data []DataSegment) (err error) {
 			}
 		}
 	}
-	return
+	return err
 }
 
 // applyData uses the given data segments and mutate the memory according to the initial contents on it
@@ -413,7 +413,7 @@ func (s *Store) instantiate(
 			return nil, fmt.Errorf("start %s failed: %w", module.funcDesc(SectionIDFunction, funcIdx), err)
 		}
 	}
-	return
+	return m, err
 }
 
 func (m *ModuleInstance) resolveImports(ctx context.Context, module *Module) (err error) {
@@ -438,7 +438,7 @@ func (m *ModuleInstance) resolveImports(ctx context.Context, module *Module) (er
 			var imported *Export
 			imported, err = importedModule.getExport(i.Name, i.Type)
 			if err != nil {
-				return
+				return err
 			}
 
 			switch i.Type {
@@ -456,7 +456,7 @@ func (m *ModuleInstance) resolveImports(ctx context.Context, module *Module) (er
 				}
 				if !matched {
 					err = errorInvalidImport(i, fmt.Errorf("signature mismatch: %s != %s", expectedType, actual))
-					return
+					return err
 				}
 
 				m.Engine.ResolveImportedFunction(i.IndexPerType, i.DescFunc, imported.Index, importedModule.Engine)
@@ -466,22 +466,22 @@ func (m *ModuleInstance) resolveImports(ctx context.Context, module *Module) (er
 				if expected.Type != importedTable.Type {
 					err = errorInvalidImport(i, fmt.Errorf("table type mismatch: %s != %s",
 						RefTypeName(expected.Type), RefTypeName(importedTable.Type)))
-					return
+					return err
 				}
 
 				if uint64(expected.Min) > uint64(len(importedTable.References)) {
 					err = errorMinSizeMismatch(i, expected.Min, importedTable.Min)
-					return
+					return err
 				}
 
 				if expected.Max != nil {
 					expectedMax := *expected.Max
 					if importedTable.Max == nil {
 						err = errorNoMax(i, expectedMax)
-						return
+						return err
 					} else if expectedMax < *importedTable.Max {
 						err = errorMaxSizeMismatch(i, expectedMax, *importedTable.Max)
-						return
+						return err
 					}
 				}
 				m.Tables[i.IndexPerType] = importedTable
@@ -497,12 +497,12 @@ func (m *ModuleInstance) resolveImports(ctx context.Context, module *Module) (er
 
 				if expected.Min > memoryBytesNumToPages(uint64(len(importedMemory.Buffer))) {
 					err = errorMinSizeMismatch(i, expected.Min, importedMemory.Min)
-					return
+					return err
 				}
 
 				if expected.Max < importedMemory.Max {
 					err = errorMaxSizeMismatch(i, expected.Max, importedMemory.Max)
-					return
+					return err
 				}
 				m.MemoryInstance = importedMemory
 				m.Engine.ResolveImportedMemory(importedModule.Engine)
@@ -513,14 +513,14 @@ func (m *ModuleInstance) resolveImports(ctx context.Context, module *Module) (er
 				if expected.Mutable != importedGlobal.Type.Mutable {
 					err = errorInvalidImport(i, fmt.Errorf("mutability mismatch: %t != %t",
 						expected.Mutable, importedGlobal.Type.Mutable))
-					return
+					return err
 				}
 
 				if expected.Mutable && expected.ValType != importedGlobal.Type.ValType ||
 					!expected.Mutable && !isRefSubtypeOf(importedGlobal.Type.ValType, expected.ValType) {
 					err = errorInvalidImport(i, fmt.Errorf("value type mismatch: %s != %s",
 						ValueTypeName(expected.ValType), ValueTypeName(importedGlobal.Type.ValType)))
-					return
+					return err
 				}
 				m.Globals[i.IndexPerType] = importedGlobal
 			case ExternTypeTag:
@@ -529,13 +529,13 @@ func (m *ModuleInstance) resolveImports(ctx context.Context, module *Module) (er
 				if !importedTag.Type.EqualsType(expected) {
 					err = errorInvalidImport(i, fmt.Errorf("tag type mismatch: %s != %s",
 						expected, importedTag.Type))
-					return
+					return err
 				}
 				m.Tags[i.IndexPerType] = importedTag
 			}
 		}
 	}
-	return
+	return err
 }
 
 func errorMinSizeMismatch(i *Import, expected, actual uint32) error {

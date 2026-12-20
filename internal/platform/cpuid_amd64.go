@@ -18,5 +18,5 @@ func loadCpuFeatureFlags() (flags CpuFeatureFlags) {
 	if cpu.X86.HasBMI1 && cpu.X86.HasBMI2 && cpu.X86.HasPOPCNT {
 		flags |= CpuFeatureAmd64ABM
 	}
-	return
+	return flags
 }

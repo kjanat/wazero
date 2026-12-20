@@ -97,7 +97,7 @@ func concat(ins ...[]byte) (ret []byte) {
 	for _, in := range ins {
 		ret = append(ret, in...)
 	}
-	return
+	return ret
 }
 
 func TestDeserializeCompiledModule(t *testing.T) {

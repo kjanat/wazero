@@ -51,7 +51,8 @@ func ppoll(fds []pollFd, timespec *syscall.Timespec) (n int, err sys.Errno) {
 		uintptr(unsafe.Pointer(timespec)),
 		uintptr(unsafe.Pointer(nil)), // sigmask is currently always ignored
 		uintptr(unsafe.Pointer(nil)),
-		uintptr(unsafe.Pointer(nil)))
+		uintptr(unsafe.Pointer(nil)),
+	)
 
 	return int(n1), sys.UnwrapOSError(errno)
 }

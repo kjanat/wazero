@@ -171,14 +171,14 @@ func (d *DirentCache) Read(pos uint64, n uint32) (dirents []sys.Dirent, errno sy
 		// Rewind if we have already read entries. This allows us to see new
 		// entries added after the directory was opened.
 		if _, errno = d.f.Seek(0, io.SeekStart); errno != 0 {
-			return
+			return dirents, errno
 		}
 		d.dirents = nil // dump cache
 		d.countRead = 0
 	}
 
 	if n == 0 {
-		return // special case no entries.
+		return dirents, errno // special case no entries.
 	}
 
 	if d.dirents == nil {
@@ -188,9 +188,9 @@ func (d *DirentCache) Read(pos uint64, n uint32) (dirents []sys.Dirent, errno sy
 		d.eof = false
 
 		if countToRead := int(n - 2); countToRead <= 0 {
-			return
+			return dirents, errno
 		} else if dirents, errno = d.f.Readdir(countToRead); errno != 0 {
-			return
+			return dirents, errno
 		} else if countRead := len(dirents); countRead > 0 {
 			d.eof = countRead < countToRead
 			d.dirents = append(d.dotEntries, dirents...)
@@ -209,7 +209,7 @@ func (d *DirentCache) Read(pos uint64, n uint32) (dirents []sys.Dirent, errno sy
 		// this would allow re-reading a large directory, so care would be
 		// needed to not buffer the entire directory in memory while skipping.
 		errno = sys.ENOENT
-		return
+		return dirents, errno
 	} else if posInCache := pos - cacheStart; posInCache != 0 {
 		if uint64(len(d.dirents)) == posInCache {
 			// Avoid allocation re-slicing to zero length.
@@ -223,7 +223,7 @@ func (d *DirentCache) Read(pos uint64, n uint32) (dirents []sys.Dirent, errno sy
 	if countToRead := int(n) - len(d.dirents); countToRead > 0 && !d.eof {
 		// Try to read more, which could fail.
 		if dirents, errno = d.f.Readdir(countToRead); errno != 0 {
-			return
+			return dirents, errno
 		}
 
 		// Append the next read entries if we weren't at EOF.
@@ -377,7 +377,7 @@ func (c *FSContext) Close() (err error) {
 	})
 	// A closed FSContext cannot be reused so clear the state.
 	c.openedFiles = FileTable{}
-	return
+	return err
 }
 
 // InitFSContext initializes a FSContext with stdio streams and optional

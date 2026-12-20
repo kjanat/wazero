@@ -157,4 +157,4 @@ func (UnimplementedFile) Utimens(int64, int64) Errno {
 }
 
 // Close implements File.Close
-func (UnimplementedFile) Close() (errno Errno) { return }
+func (UnimplementedFile) Close() (errno Errno) { return errno }

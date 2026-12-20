@@ -147,7 +147,7 @@ func Config(fnd api.FunctionDefinition) (paramLoggers []ParamLogger, resultLogge
 			}
 		}
 	}
-	return
+	return paramLoggers, resultLoggers
 }
 
 type paramLogger struct {
@@ -292,7 +292,7 @@ func WriteStringOrOOM(mem api.Memory, w Writer, offset, byteCount uint32) {
 	}
 }
 
-func WriteOOM(w Writer, offset uint32, byteCount uint32) {
+func WriteOOM(w Writer, offset, byteCount uint32) {
 	w.WriteString("OOM(")                       //nolint
 	w.WriteString(strconv.Itoa(int(offset)))    //nolint
 	w.WriteByte(',')                            //nolint

@@ -96,7 +96,7 @@ func passCalculateImmediateDominators(b *builder) {
 // The following code almost matches the pseudocode in the paper with one exception (see the code comment below).
 //
 // The result slice `doms` must be pre-allocated with the size larger than the size of dfsBlocks.
-func calculateDominators(reversePostOrderedBlks []*basicBlock, doms []*basicBlock) {
+func calculateDominators(reversePostOrderedBlks, doms []*basicBlock) {
 	entry, reversePostOrderedBlks := reversePostOrderedBlks[0], reversePostOrderedBlks[1: /* skips entry point */]
 	for _, blk := range reversePostOrderedBlks {
 		doms[blk.id] = nil
@@ -134,7 +134,7 @@ func calculateDominators(reversePostOrderedBlks []*basicBlock, doms []*basicBloc
 // intersect returns the common dominator of blk1 and blk2.
 //
 // This is the `intersect` function in the paper.
-func intersect(doms []*basicBlock, blk1 *basicBlock, blk2 *basicBlock) *basicBlock {
+func intersect(doms []*basicBlock, blk1, blk2 *basicBlock) *basicBlock {
 	finger1, finger2 := blk1, blk2
 	for finger1 != finger2 {
 		// Move the 'finger1' upwards to its immediate dominator.

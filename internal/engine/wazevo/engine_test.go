@@ -37,7 +37,7 @@ func Test_executablesFinalizer(t *testing.T) {
 
 type fakeFinalizer map[*executables]func(module *executables)
 
-func (f fakeFinalizer) setFinalizer(obj any, finalizer any) {
+func (f fakeFinalizer) setFinalizer(obj, finalizer any) {
 	cf := obj.(*executables)
 	if _, ok := f[cf]; ok { // easier than adding a field for testing.T
 		panic(fmt.Sprintf("BUG: %v already had its finalizer set", cf))

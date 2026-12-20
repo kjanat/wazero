@@ -33,7 +33,7 @@ type HostContext struct {
 	Content string
 }
 
-func (h *HostContext) Deadline() (deadline time.Time, ok bool) { return }
+func (h *HostContext) Deadline() (deadline time.Time, ok bool) { return deadline, ok }
 
 func (h *HostContext) Done() <-chan struct{} { return nil }
 
@@ -813,7 +813,7 @@ func (e *mockEngine) NewModuleEngine(_ *wasm.Module, _ *wasm.ModuleInstance) (wa
 // NewModuleEngine implements the same method as documented on wasm.Close.
 func (e *mockEngine) Close() (err error) {
 	e.closed = true
-	return
+	return err
 }
 
 // TestRuntime_CrossRuntimeInstantiate_TypeIDMismatch is a regression test for
@@ -888,7 +888,6 @@ func TestNewRuntime_concurrent(t *testing.T) {
 	}
 	wg.Add(num)
 	for i := range num {
-		i := i
 		go func() {
 			defer wg.Done()
 			r := NewRuntimeWithConfig(testCtx, configs[i%2])

@@ -50,6 +50,6 @@ func rename(from, to string) sys.Errno {
 	}
 }
 
-func syscallRename(from string, to string) sys.Errno {
+func syscallRename(from, to string) sys.Errno {
 	return sys.UnwrapOSError(syscall.Rename(from, to))
 }

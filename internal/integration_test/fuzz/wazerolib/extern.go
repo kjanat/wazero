@@ -22,7 +22,7 @@ func main() {}
 // And if there's diff, this also saves the problematic binary and wat into testdata directory.
 //
 //export require_no_diff
-func require_no_diff(binaryPtr uintptr, binarySize int, checkMemory bool, checkLogging bool) {
+func require_no_diff(binaryPtr uintptr, binarySize int, checkMemory, checkLogging bool) {
 	var wasmBin []byte
 	wasmHdr := (*reflect.SliceHeader)(unsafe.Pointer(&wasmBin))
 	wasmHdr.Data = binaryPtr

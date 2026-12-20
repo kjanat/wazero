@@ -39,7 +39,7 @@ func RefTypeName(t RefType) (ret string) {
 	default:
 		ret = fmt.Sprintf("unknown(0x%x)", t)
 	}
-	return
+	return ret
 }
 
 // ElementMode represents a mode of element segment which is either active, passive or declarative.
@@ -312,11 +312,11 @@ func (m *ModuleInstance) buildTables(module *Module, skipBoundCheck bool, limite
 			// Check to see if we are out-of-bounds
 			initCount := uint64(len(elem.Init))
 			if err = checkSegmentBounds(table.Min, uint64(offset)+initCount, Index(elemI)); err != nil {
-				return
+				return err
 			}
 		}
 	}
-	return
+	return err
 }
 
 // checkSegmentBounds fails if the capacity needed for an ElementSegment.Init is larger than limitsType.Min
@@ -340,7 +340,7 @@ func checkSegmentBounds(min uint32, requireMin uint64, idx Index) error { // uin
 func (t *TableInstance) Grow(delta uint32, initialRef Reference) (currentLen uint32) {
 	currentLen = uint32(len(t.References))
 	if delta == 0 {
-		return
+		return currentLen
 	}
 
 	newLen := uint64(currentLen) + uint64(delta) // adding as 64bit ints to avoid overflow.
@@ -358,7 +358,7 @@ func (t *TableInstance) Grow(delta uint32, initialRef Reference) (currentLen uin
 	}
 	t.References = append(t.References, make([]uintptr, delta)...)
 	if initialRef == 0 {
-		return
+		return currentLen
 	}
 
 	// Uses the copy trick for faster filling the new region with the initial value.
@@ -368,5 +368,5 @@ func (t *TableInstance) Grow(delta uint32, initialRef Reference) (currentLen uin
 	for i := 1; i < len(newRegion); i *= 2 {
 		copy(newRegion[i:], newRegion[:i])
 	}
-	return
+	return currentLen
 }

@@ -62,7 +62,7 @@ func EncodeModule(m *wasm.Module) (bytes []byte) {
 			bytes = append(bytes, encodeCustomSection(custom)...)
 		}
 	}
-	return
+	return bytes
 }
 
 func encodeCustomSection(c *wasm.CustomSection) []byte {

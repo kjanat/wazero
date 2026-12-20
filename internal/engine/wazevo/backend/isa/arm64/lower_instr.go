@@ -132,7 +132,7 @@ func (m *machine) tryLowerBandToFlag(x, y ssa.Value) (ok bool) {
 			m.lowerBitwiseAluOp(bandInstr, aluOpAnds, true)
 			ok = true
 			bandInstr.MarkLowered()
-			return
+			return ok
 		}
 	}
 
@@ -142,10 +142,10 @@ func (m *machine) tryLowerBandToFlag(x, y ssa.Value) (ok bool) {
 			m.lowerBitwiseAluOp(bandInstr, aluOpAnds, true)
 			ok = true
 			bandInstr.MarkLowered()
-			return
+			return ok
 		}
 	}
-	return
+	return ok
 }
 
 // LowerInstr implements backend.Machine.
@@ -1234,7 +1234,7 @@ func (m *machine) lowerVMinMaxPseudo(instr *ssa.Instruction, max bool) {
 	m.insert(mov2)
 }
 
-func (m *machine) lowerIRem(execCtxVReg regalloc.VReg, rd, rn regalloc.VReg, rm operand, _64bit, signed bool) {
+func (m *machine) lowerIRem(execCtxVReg, rd, rn regalloc.VReg, rm operand, _64bit, signed bool) {
 	div := m.allocateInstr()
 
 	if signed {
@@ -1937,7 +1937,8 @@ func (m *machine) lowerIcmpToFlag(x, y ssa.Value, signed bool) {
 	if x.Type() != y.Type() {
 		panic(
 			fmt.Sprintf("TODO(maybe): support icmp with different types: v%d=%s != v%d=%s",
-				x.ID(), x.Type(), y.ID(), y.Type()))
+				x.ID(), x.Type(), y.ID(), y.Type()),
+		)
 	}
 
 	extMod := extModeOf(x.Type(), signed)

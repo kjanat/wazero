@@ -307,7 +307,7 @@ func PagesToUnitOfBytes(pages uint32) string {
 // Below are raw functions used to implement the api.Memory API:
 
 // Uses atomic write to update the length of a slice.
-func atomicStoreLengthAndCap(slice *[]byte, length uintptr, cap uintptr) {
+func atomicStoreLengthAndCap(slice *[]byte, length, cap uintptr) {
 	//nolint:staticcheck
 	slicePtr := (*reflect.SliceHeader)(unsafe.Pointer(slice))
 	capPtr := (*uintptr)(unsafe.Pointer(&slicePtr.Cap))
@@ -356,7 +356,7 @@ func (m *MemoryInstance) readUint64Le(offset uint32) (uint64, bool) {
 
 // writeUint32Le implements WriteUint32Le without using a context. This is extracted as both ints and floats are stored
 // in memory as uint32le.
-func (m *MemoryInstance) writeUint32Le(offset uint32, v uint32) bool {
+func (m *MemoryInstance) writeUint32Le(offset, v uint32) bool {
 	if !m.hasSize(offset, 4) {
 		return false
 	}
@@ -375,7 +375,7 @@ func (m *MemoryInstance) writeUint64Le(offset uint32, v uint64) bool {
 }
 
 // Wait32 suspends the caller until the offset is notified by a different agent.
-func (m *MemoryInstance) Wait32(offset uint32, exp uint32, timeout int64, reader func(mem *MemoryInstance, offset uint32) uint32) uint64 {
+func (m *MemoryInstance) Wait32(offset, exp uint32, timeout int64, reader func(mem *MemoryInstance, offset uint32) uint32) uint64 {
 	w := m.getWaiters(offset)
 	w.mux.Lock()
 
@@ -451,7 +451,7 @@ func (m *MemoryInstance) getWaiters(offset uint32) *waiters {
 }
 
 // Notify wakes up at most count waiters at the given offset.
-func (m *MemoryInstance) Notify(offset uint32, count uint32) uint32 {
+func (m *MemoryInstance) Notify(offset, count uint32) uint32 {
 	wAny, ok := m.waiters.Load(offset)
 	if !ok {
 		return 0

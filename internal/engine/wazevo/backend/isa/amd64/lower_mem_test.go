@@ -37,7 +37,7 @@ func TestMachine_lowerToAddressMode(t *testing.T) {
 				ctx.definitions[iconst1.Return()] = backend.SSAValueDefinition{Instr: iconst1}
 				ctx.definitions[iconst2.Return()] = backend.SSAValueDefinition{Instr: iconst2}
 				ctx.definitions[ptr] = backend.SSAValueDefinition{Instr: iadd}
-				return
+				return ptr, offset
 			},
 			insts: []string{
 				"movabsq $6, %r100?",
@@ -56,7 +56,7 @@ func TestMachine_lowerToAddressMode(t *testing.T) {
 				ctx.vRegMap[p] = raxVReg
 				ctx.definitions[p] = backend.SSAValueDefinition{V: p}
 				ctx.definitions[ptr] = backend.SSAValueDefinition{Instr: iadd}
-				return
+				return ptr, offset
 			},
 			am: newAmodeImmReg(1+3, raxVReg),
 		},
@@ -73,7 +73,7 @@ func TestMachine_lowerToAddressMode(t *testing.T) {
 				ctx.vRegMap[p2] = rcxVReg
 				ctx.definitions[p2] = backend.SSAValueDefinition{V: p2}
 				ctx.definitions[ptr] = backend.SSAValueDefinition{Instr: iadd}
-				return
+				return ptr, offset
 			},
 			am: newAmodeRegRegShift(3, raxVReg, rcxVReg, 0),
 		},
@@ -84,7 +84,7 @@ func TestMachine_lowerToAddressMode(t *testing.T) {
 				offset = 1 << 31
 				ctx.vRegMap[ptr] = raxVReg
 				ctx.definitions[ptr] = backend.SSAValueDefinition{V: ptr}
-				return
+				return ptr, offset
 			},
 			insts: []string{
 				"movabsq $2147483648, %r100?",

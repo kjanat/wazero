@@ -8,10 +8,10 @@ import (
 	"github.com/kjanat/wazero/experimental/sys"
 )
 
-func timesToTimespecs(atim int64, mtim int64) (times *[2]syscall.Timespec) {
+func timesToTimespecs(atim, mtim int64) (times *[2]syscall.Timespec) {
 	// When both inputs are omitted, there is nothing to change.
 	if atim == sys.UTIME_OMIT && mtim == sys.UTIME_OMIT {
-		return
+		return times
 	}
 
 	times = &[2]syscall.Timespec{}
@@ -25,5 +25,5 @@ func timesToTimespecs(atim int64, mtim int64) (times *[2]syscall.Timespec) {
 		times[0] = syscall.NsecToTimespec(atim)
 		times[1] = syscall.NsecToTimespec(mtim)
 	}
-	return
+	return times
 }

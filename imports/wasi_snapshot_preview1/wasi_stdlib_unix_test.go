@@ -114,7 +114,8 @@ func Test_NonblockGo(t *testing.T) {
 			moduleConfig := wazero.NewModuleConfig().
 				WithArgs(args...).
 				WithFSConfig( // Mount the tempDir as root.
-						wazero.NewFSConfig().WithDirMount(tempDir, "/")).
+					wazero.NewFSConfig().WithDirMount(tempDir, "/"),
+				).
 				WithStderr(pw). // Write Stderr to pw
 				WithStdout(&consoleBuf).
 				WithStartFunctions().

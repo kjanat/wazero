@@ -205,7 +205,7 @@ func (m *machine) constructEntryPreamble(sig *ssa.Signature) (root *instruction)
 	retInst := m.allocateInstr()
 	retInst.asRet()
 	linkInstr(cur, retInst)
-	return
+	return root
 }
 
 func (m *machine) move64(dst, src regalloc.VReg, prev *instruction) *instruction {

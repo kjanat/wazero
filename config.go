@@ -382,7 +382,7 @@ func (c *compiledModule) Name() (moduleName string) {
 	if ns := c.module.NameSection; ns != nil {
 		moduleName = ns.ModuleName
 	}
-	return
+	return moduleName
 }
 
 // Close implements CompiledModule.Close
@@ -718,13 +718,13 @@ func (c *moduleConfig) WithArgs(args ...string) ModuleConfig {
 
 func toByteSlices(strings []string) (result [][]byte) {
 	if len(strings) == 0 {
-		return
+		return result
 	}
 	result = make([][]byte, len(strings))
 	for i, a := range strings {
 		result[i] = []byte(a)
 	}
-	return
+	return result
 }
 
 // WithEnv implements ModuleConfig.WithEnv
@@ -857,7 +857,7 @@ func (c *moduleConfig) toSysContext() (sysCtx *internalsys.Context, err error) {
 		keyLen := len(key)
 		if keyLen == 0 {
 			err = errors.New("environ invalid: empty key")
-			return
+			return sysCtx, err
 		}
 		valueLen := len(value)
 		result := make([]byte, keyLen+valueLen+1)
@@ -865,7 +865,7 @@ func (c *moduleConfig) toSysContext() (sysCtx *internalsys.Context, err error) {
 		for ; j < keyLen; j++ {
 			if k := key[j]; k == '=' { // NUL enforced in NewContext
 				err = errors.New("environ invalid: key contains '=' character")
-				return
+				return sysCtx, err
 			} else {
 				result[j] = k
 			}
@@ -884,7 +884,7 @@ func (c *moduleConfig) toSysContext() (sysCtx *internalsys.Context, err error) {
 	var listeners []*net.TCPListener
 	if n := c.sockConfig; n != nil {
 		if listeners, err = n.BuildTCPListeners(); err != nil {
-			return
+			return sysCtx, err
 		}
 	}
 

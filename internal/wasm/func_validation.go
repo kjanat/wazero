@@ -39,19 +39,19 @@ func readMemArg(pc uint64, body []byte) (align, offset uint32, read uint64, err 
 	align, num, err := leb128.LoadUint32(body[pc:])
 	if err != nil {
 		err = fmt.Errorf("read memory align: %v", err)
-		return
+		return align, offset, read, err
 	}
 	if align >= 32 {
 		// Prevent 1<<align uint32 overflow.
 		err = fmt.Errorf("invalid memory alignment")
-		return
+		return align, offset, read, err
 	}
 	read += num
 
 	offset, num, err = leb128.LoadUint32(body[pc+num:])
 	if err != nil {
 		err = fmt.Errorf("read memory offset: %v", err)
-		return
+		return align, offset, read, err
 	}
 
 	read += num
@@ -401,7 +401,8 @@ func (m *Module) validateFunctionWithMaxStackValues(
 				} else if !globals[index].Mutable {
 					return fmt.Errorf("%s when not mutable", OpcodeGlobalSetName)
 				} else if err := valueTypeStack.popAndVerifyType(
-					globals[index].ValType); err != nil {
+					globals[index].ValType,
+				); err != nil {
 					return err
 				}
 			}
@@ -435,7 +436,8 @@ func (m *Module) validateFunctionWithMaxStackValues(
 			} else if int(index) >= len(controlBlockStack.stack) {
 				return fmt.Errorf(
 					"invalid ln param given for %s: index=%d with %d for the current label stack length",
-					OpcodeBrIfName, index, len(controlBlockStack.stack))
+					OpcodeBrIfName, index, len(controlBlockStack.stack),
+				)
 			}
 			pc += num - 1
 			if err := valueTypeStack.popAndVerifyType(ValueTypeI32); err != nil {
@@ -479,7 +481,8 @@ func (m *Module) validateFunctionWithMaxStackValues(
 			} else if int(ln) >= len(controlBlockStack.stack) {
 				return fmt.Errorf(
 					"invalid ln param given for %s: ln=%d with %d for the current label stack length",
-					OpcodeBrTableName, ln, len(controlBlockStack.stack))
+					OpcodeBrTableName, ln, len(controlBlockStack.stack),
+				)
 			}
 			pc += n + num - 1
 			// Check type soundness.
@@ -2473,16 +2476,16 @@ func (s *valueTypeStack) tryPop() (vt ValueType, limit int, ok bool) {
 	}
 	stackLen := len(s.stack)
 	if stackLen <= limit {
-		return
+		return vt, limit, ok
 	} else if stackLen == limit+1 && s.stack[limit] == valueTypeUnknown {
 		vt = valueTypeUnknown
 		ok = true
-		return
+		return vt, limit, ok
 	} else {
 		vt = s.stack[stackLen-1]
 		s.stack = s.stack[:stackLen-1]
 		ok = true
-		return
+		return vt, limit, ok
 	}
 }
 
@@ -2590,7 +2593,7 @@ func (s *valueTypeStack) requireStackValues(
 }
 
 // typeMismatchError returns an error similar to go compiler's error on type mismatch.
-func typeMismatchError(isParam bool, context string, have ValueType, want ValueType, i int) error {
+func typeMismatchError(isParam bool, context string, have, want ValueType, i int) error {
 	var ret strings.Builder
 	ret.WriteString("cannot use ")
 	ret.WriteString(ValueTypeName(have))
@@ -2612,7 +2615,7 @@ func typeMismatchError(isParam bool, context string, have ValueType, want ValueT
 }
 
 // typeCountError returns an error similar to go compiler's error on type count mismatch.
-func typeCountError(isParam bool, context string, have []ValueType, want []ValueType) error {
+func typeCountError(isParam bool, context string, have, want []ValueType) error {
 	var ret strings.Builder
 	if len(have) > len(want) {
 		ret.WriteString("too many ")
@@ -2788,7 +2791,7 @@ var (
 
 // SplitCallStack returns the input stack resliced to the count of params and
 // results, or errors if it isn't long enough for either.
-func SplitCallStack(ft *FunctionType, stack []uint64) (params []uint64, results []uint64, err error) {
+func SplitCallStack(ft *FunctionType, stack []uint64) (params, results []uint64, err error) {
 	stackLen := len(stack)
 	if n := ft.ParamNumInUint64; n > stackLen {
 		return nil, nil, fmt.Errorf("need %d params, but stack size is %d", n, stackLen)
@@ -2800,5 +2803,5 @@ func SplitCallStack(ft *FunctionType, stack []uint64) (params []uint64, results 
 	} else if n > 0 {
 		results = stack[:n]
 	}
-	return
+	return params, results, err
 }

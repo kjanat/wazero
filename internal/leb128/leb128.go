@@ -130,7 +130,7 @@ func decodeUint32(next nextByte) (ret uint32, bytesRead uint64, err error) {
 	return 0, 0, errOverflow32
 }
 
-func LoadUint64(buf []byte) (ret uint64, bytesRead uint64, err error) {
+func LoadUint64(buf []byte) (ret, bytesRead uint64, err error) {
 	bufLen := len(buf)
 	if bufLen == 0 {
 		return 0, 0, io.EOF
@@ -193,7 +193,7 @@ func decodeInt32(next nextByte) (ret int32, bytesRead uint64, err error) {
 			} else if bytesRead == maxVarintLen32 && ret >= 0 && unused != 0x00 {
 				return 0, 0, errOverflow32
 			}
-			return
+			return ret, bytesRead, err
 		}
 	}
 }
@@ -279,7 +279,7 @@ func decodeInt64(next nextByte) (ret int64, bytesRead uint64, err error) {
 			} else if bytesRead == maxVarintLen64 && ret >= 0 && unused != 0x00 {
 				return 0, 0, errOverflow64
 			}
-			return
+			return ret, bytesRead, err
 		}
 	}
 }

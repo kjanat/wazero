@@ -34,5 +34,5 @@ func utimensat(dirfd int, strPtr uintptr, times *[2]syscall.Timespec, flags int)
 	if e1 != 0 {
 		err = e1
 	}
-	return
+	return err
 }

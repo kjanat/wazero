@@ -43,5 +43,5 @@ func constructGraphFromEdges(edges edgesCase) (b *builder) {
 		from, to := blocks[p[0]], blocks[p[1]]
 		to.addPred(from, &Instruction{})
 	}
-	return
+	return b
 }

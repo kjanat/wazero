@@ -1207,7 +1207,7 @@ func TestCompile_Vec(t *testing.T) {
 		ret = append(ret, leb128.EncodeUint32(align)...)
 		ret = append(ret, leb128.EncodeUint32(offset)...)
 		ret = append(ret, wasm.OpcodeDrop, wasm.OpcodeEnd)
-		return
+		return ret
 	}
 
 	loadLane := func(vec wasm.OpcodeVec, offset, align uint32, lane byte) (ret []byte) {
@@ -1216,7 +1216,7 @@ func TestCompile_Vec(t *testing.T) {
 		ret = append(ret, leb128.EncodeUint32(align)...)
 		ret = append(ret, leb128.EncodeUint32(offset)...)
 		ret = append(ret, lane, wasm.OpcodeDrop, wasm.OpcodeEnd)
-		return
+		return ret
 	}
 
 	storeLane := func(vec wasm.OpcodeVec, offset, align uint32, lane byte) (ret []byte) {
@@ -1225,13 +1225,13 @@ func TestCompile_Vec(t *testing.T) {
 		ret = append(ret, leb128.EncodeUint32(align)...)
 		ret = append(ret, leb128.EncodeUint32(offset)...)
 		ret = append(ret, lane, wasm.OpcodeEnd)
-		return
+		return ret
 	}
 
 	extractLane := func(vec wasm.OpcodeVec, lane byte) (ret []byte) {
 		ret = addV128Const(ret)
 		ret = append(ret, wasm.OpcodeVecPrefix, vec, lane, wasm.OpcodeDrop, wasm.OpcodeEnd)
-		return
+		return ret
 	}
 
 	replaceLane := func(vec wasm.OpcodeVec, lane byte) (ret []byte) {
@@ -1249,7 +1249,7 @@ func TestCompile_Vec(t *testing.T) {
 		}
 
 		ret = append(ret, wasm.OpcodeVecPrefix, vec, lane, wasm.OpcodeDrop, wasm.OpcodeEnd)
-		return
+		return ret
 	}
 
 	splat := func(vec wasm.OpcodeVec) (ret []byte) {
@@ -1264,7 +1264,7 @@ func TestCompile_Vec(t *testing.T) {
 			ret = append(ret, wasm.OpcodeF64Const, 0, 0, 0, 0, 0, 0, 0, 0)
 		}
 		ret = append(ret, wasm.OpcodeVecPrefix, vec, wasm.OpcodeDrop, wasm.OpcodeEnd)
-		return
+		return ret
 	}
 
 	tests := []struct {

@@ -9,5 +9,5 @@ func loadCpuFeatureFlags() (flags CpuFeatureFlags) {
 	if cpu.ARM64.HasATOMICS {
 		flags |= CpuFeatureArm64Atomic
 	}
-	return
+	return flags
 }

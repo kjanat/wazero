@@ -78,14 +78,14 @@ func (c *cache) Close(_ context.Context) (err error) {
 	for _, eng := range c.engs {
 		if eng != nil {
 			if err = eng.Close(); err != nil {
-				return
+				return err
 			}
 		}
 	}
-	return
+	return err
 }
 
-func (c *cache) ensuresFileCache(dir string, wazeroVersion string) error {
+func (c *cache) ensuresFileCache(dir, wazeroVersion string) error {
 	// Resolve a potentially relative directory into an absolute one.
 	var err error
 	dir, err = filepath.Abs(dir)

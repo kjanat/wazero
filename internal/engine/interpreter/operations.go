@@ -22,7 +22,7 @@ func (s unsignedInt) String() (ret string) {
 	case unsignedInt64:
 		ret = "i64"
 	}
-	return
+	return ret
 }
 
 // signedInt represents signed or unsigned integers.
@@ -47,7 +47,7 @@ func (s signedInt) String() (ret string) {
 	case signedInt64:
 		ret = "s64"
 	}
-	return
+	return ret
 }
 
 // float represents the scalar double or single precision floating points.
@@ -66,7 +66,7 @@ func (s float) String() (ret string) {
 	case f64:
 		ret = "f64"
 	}
-	return
+	return ret
 }
 
 // unsignedType is the union of unsignedInt, float and V128 vector type.
@@ -97,7 +97,7 @@ func (s unsignedType) String() (ret string) {
 	case unsignedTypeUnknown:
 		ret = "unknown"
 	}
-	return
+	return ret
 }
 
 // signedType is the union of signedInt and float types.
@@ -128,7 +128,7 @@ func (s signedType) String() (ret string) {
 	case signedTypeFloat64:
 		ret = "f64"
 	}
-	return
+	return ret
 }
 
 // operationKind is the Kind of each implementation of Operation interface.
@@ -466,7 +466,7 @@ func (o operationKind) String() (ret string) {
 	default:
 		panic(fmt.Errorf("unknown operation %d", o))
 	}
-	return
+	return ret
 }
 
 const (
@@ -852,7 +852,7 @@ func (l label) String() (ret string) {
 	case labelKindReturn:
 		return ".return"
 	}
-	return
+	return ret
 }
 
 func (l label) IsReturnTarget() bool {
@@ -2063,7 +2063,7 @@ func shapeName(s shape) (ret string) {
 	case shapeF64x2:
 		ret = "F64x2"
 	}
-	return
+	return ret
 }
 
 // NewOperationV128Add constructor for unionOperation with operationKindV128Add.
@@ -2162,7 +2162,7 @@ func newOperationV128Store(arg memoryArg) unionOperation {
 //
 // laneIndex is >=0 && <(128/LaneSize).
 // laneSize is either 8, 16, 32, or 64.
-func newOperationV128StoreLane(laneIndex byte, laneSize byte, arg memoryArg) unionOperation {
+func newOperationV128StoreLane(laneIndex, laneSize byte, arg memoryArg) unionOperation {
 	return unionOperation{
 		Kind: operationKindV128StoreLane,
 		B1:   laneSize,
@@ -2596,7 +2596,7 @@ func newOperationV128Nearest(shape shape) unionOperation {
 // originshape is the shape of the original lanes for extension which is
 // either shapeI8x16, shapeI16x8, or shapeI32x4.
 // useLow true if it uses the lower half of vector for extension.
-func newOperationV128Extend(originshape shape, signed bool, useLow bool) unionOperation {
+func newOperationV128Extend(originshape shape, signed, useLow bool) unionOperation {
 	op := unionOperation{Kind: operationKindV128Extend}
 	op.B1 = originshape
 	if signed {
@@ -2620,7 +2620,7 @@ func newOperationV128Extend(originshape shape, signed bool, useLow bool) unionOp
 // originshape is the shape of the original lanes for extension which is
 // either shapeI8x16, shapeI16x8, or shapeI32x4.
 // useLow true if it uses the lower half of vector for extension.
-func newOperationV128ExtMul(originshape shape, signed bool, useLow bool) unionOperation {
+func newOperationV128ExtMul(originshape shape, signed, useLow bool) unionOperation {
 	op := unionOperation{Kind: operationKindV128ExtMul}
 	op.B1 = originshape
 	if signed {

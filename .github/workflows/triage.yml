@@ -28,4 +28,3 @@ jobs:
         with:
           ${{ insert }}: ${{ inputs }}
           typesafe-api-key: ${{ secrets.TYPESAFE_API_KEY }}
-

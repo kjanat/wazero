@@ -804,7 +804,8 @@ func Test_resolveImports(t *testing.T) {
 					ImportPerModule: map[string][]*Import{moduleName: {
 						{Module: moduleName, Name: name, Type: ExternTypeGlobal, DescGlobal: GlobalType{Mutable: true}},
 					}},
-				})
+				},
+			)
 			require.EqualError(t, err, "import global[test.target]: mutability mismatch: true != false")
 		})
 		t.Run("type mismatch", func(t *testing.T) {
@@ -824,7 +825,8 @@ func Test_resolveImports(t *testing.T) {
 					ImportPerModule: map[string][]*Import{moduleName: {
 						{Module: moduleName, Name: name, Type: ExternTypeGlobal, DescGlobal: GlobalType{ValType: ValueTypeF64}},
 					}},
-				})
+				},
+			)
 			require.EqualError(t, err, "import global[test.target]: value type mismatch: f64 != i32")
 		})
 	})

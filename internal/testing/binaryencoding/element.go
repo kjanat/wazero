@@ -42,5 +42,5 @@ func encodeElement(e *wasm.ElementSegment) (ret []byte) {
 	} else {
 		panic("TODO: support encoding for non-active elements in bulk-memory-operations proposal")
 	}
-	return
+	return ret
 }

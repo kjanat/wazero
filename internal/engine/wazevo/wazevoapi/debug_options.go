@@ -73,7 +73,8 @@ func CheckStackGuardPage(s []byte) {
 				fmt.Sprintf("BUG: stack guard page is corrupted:\n\tguard_page=%s\n\tstack=%s",
 					hex.EncodeToString(s[:StackGuardCheckGuardPageSize]),
 					hex.EncodeToString(s[StackGuardCheckGuardPageSize:]),
-				))
+				),
+			)
 		}
 	}
 }
@@ -131,7 +132,7 @@ func DeterministicCompilationVerifierRandomizeIndexes(ctx context.Context) []int
 // and the current function name. If the previous value doesn't exist, it sets the value to the given `newValue`.
 //
 // If the verification fails, this prints the diff and exits the process.
-func VerifyOrSetDeterministicCompilationContextValue(ctx context.Context, scope string, newValue string) {
+func VerifyOrSetDeterministicCompilationContextValue(ctx context.Context, scope, newValue string) {
 	fn := ctx.Value(currentFunctionNameKey{}).(string)
 	key := fn + ": " + scope
 	verifierCtx := ctx.Value(verifierStateContextKey{}).(*verifierState)

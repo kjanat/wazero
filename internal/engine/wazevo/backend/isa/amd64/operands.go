@@ -240,11 +240,13 @@ func (a *amode) String() string {
 		if a.imm32 == 0 {
 			return fmt.Sprintf(
 				"(%s,%s,%d)",
-				formatVRegSized(a.base, true), formatVRegSized(a.index, true), shift)
+				formatVRegSized(a.base, true), formatVRegSized(a.index, true), shift,
+			)
 		}
 		return fmt.Sprintf(
 			"%d(%s,%s,%d)",
-			int32(a.imm32), formatVRegSized(a.base, true), formatVRegSized(a.index, true), shift)
+			int32(a.imm32), formatVRegSized(a.base, true), formatVRegSized(a.index, true), shift,
+		)
 	case amodeRipRel:
 		return fmt.Sprintf("%s(%%rip)", label(a.imm32))
 	default:

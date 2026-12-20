@@ -446,7 +446,7 @@ func (def functionDefinition) Index() uint32 {
 }
 
 func (def functionDefinition) Import() (moduleName, name string, isImport bool) {
-	return
+	return moduleName, name, isImport
 }
 
 func (def functionDefinition) ExportNames() []string {
@@ -583,7 +583,7 @@ func (m *Memory) WriteUint16Le(offset uint32, value uint16) bool {
 	return true
 }
 
-func (m *Memory) WriteUint32Le(offset uint32, value uint32) bool {
+func (m *Memory) WriteUint32Le(offset, value uint32) bool {
 	if m.isOutOfRange(offset, 4) {
 		return false
 	}
@@ -645,7 +645,7 @@ func (def memoryDefinition) Index() uint32 {
 }
 
 func (def memoryDefinition) Import() (moduleName, name string, isImport bool) {
-	return
+	return moduleName, name, isImport
 }
 
 func (def memoryDefinition) ExportNames() []string {

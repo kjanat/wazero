@@ -33,7 +33,7 @@ func (*baseSockFile) IsDir() (bool, experimentalsys.Errno) {
 func (f *baseSockFile) Stat() (fs sys.Stat_t, errno experimentalsys.Errno) {
 	// The mode is not really important, but it should be neither a regular file nor a directory.
 	fs.Mode = os.ModeIrregular
-	return
+	return fs, errno
 }
 
 var _ socketapi.TCPSock = (*tcpListenerFile)(nil)
@@ -117,7 +117,7 @@ func (f *tcpConnFile) Read(buf []byte) (n int, errno experimentalsys.Errno) {
 		// Defer validation overhead until we've already had an error.
 		errno = fileError(f, f.closed, errno)
 	}
-	return
+	return n, errno
 }
 
 // Write implements the same method as documented on experimentalsys.File
@@ -136,14 +136,14 @@ func (f *tcpConnFile) Write(buf []byte) (n int, errno experimentalsys.Errno) {
 		// Defer validation overhead until we've already had an error.
 		errno = fileError(f, f.closed, errno)
 	}
-	return
+	return n, errno
 }
 
 // Recvfrom implements the same method as documented on socketapi.TCPConn
 func (f *tcpConnFile) Recvfrom(p []byte, flags int) (n int, errno experimentalsys.Errno) {
 	if flags != MSG_PEEK {
 		errno = experimentalsys.EINVAL
-		return
+		return n, errno
 	}
 	return syscallConnControl(f.tc, func(fd uintptr) (int, experimentalsys.Errno) {
 		n, err := recvfrom(fd, p, MSG_PEEK)
@@ -172,7 +172,7 @@ func (f *tcpConnFile) SetNonblock(enabled bool) (errno experimentalsys.Errno) {
 	_, errno = syscallConnControl(f.tc, func(fd uintptr) (int, experimentalsys.Errno) {
 		return 0, experimentalsys.UnwrapOSError(setNonblockSocket(fd, enabled))
 	})
-	return
+	return errno
 }
 
 // IsNonblock implements the same method as documented on experimentalsys.PollableFile

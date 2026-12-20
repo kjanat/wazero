@@ -51,7 +51,8 @@ func recvfrom(s uintptr, buf []byte, flags int32) (n int, errno sys.Errno) {
 		uintptr(len(buf)),
 		uintptr(flags),
 		0, // from *sockaddr (optional)
-		0) // fromlen *int (optional)
+		0,
+	) // fromlen *int (optional)
 	return int(r0), sys.UnwrapOSError(e1)
 }
 
@@ -65,7 +66,8 @@ func setNonblockSocket(fd uintptr, enabled bool) sys.Errno {
 		procioctlsocket.Addr(),
 		uintptr(fd),
 		uintptr(_FIONBIO),
-		uintptr(unsafe.Pointer(&opt)))
+		uintptr(unsafe.Pointer(&opt)),
+	)
 	return sys.UnwrapOSError(errno)
 }
 

@@ -16,7 +16,7 @@ func decodeLimitsType(r *bytes.Reader) (min uint32, max *uint32, shared bool, er
 	var flag byte
 	if flag, err = r.ReadByte(); err != nil {
 		err = fmt.Errorf("read leading byte: %v", err)
-		return
+		return min, max, shared, err
 	}
 
 	switch flag {
@@ -29,7 +29,7 @@ func decodeLimitsType(r *bytes.Reader) (min uint32, max *uint32, shared bool, er
 		min, _, err = leb128.DecodeUint32(r)
 		if err != nil {
 			err = fmt.Errorf("read min of limit: %v", err)
-			return
+			return min, max, shared, err
 		}
 		var m uint32
 		if m, _, err = leb128.DecodeUint32(r); err != nil {
@@ -43,5 +43,5 @@ func decodeLimitsType(r *bytes.Reader) (min uint32, max *uint32, shared bool, er
 
 	shared = flag == 0x02 || flag == 0x03
 
-	return
+	return min, max, shared, err
 }

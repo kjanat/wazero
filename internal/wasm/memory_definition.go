@@ -13,7 +13,7 @@ func (m *Module) ImportedMemories() (ret []api.MemoryDefinition) {
 			ret = append(ret, d)
 		}
 	}
-	return
+	return ret
 }
 
 // ExportedMemories implements the same method as documented on wazero.CompiledModule.
@@ -107,7 +107,7 @@ func (f *MemoryDefinition) Import() (moduleName, name string, isImport bool) {
 	if importDesc := f.importDesc; importDesc != nil {
 		moduleName, name, isImport = importDesc[0], importDesc[1], true
 	}
-	return
+	return moduleName, name, isImport
 }
 
 // ExportNames implements the same method as documented on api.MemoryDefinition.
@@ -124,5 +124,5 @@ func (f *MemoryDefinition) Min() uint32 {
 func (f *MemoryDefinition) Max() (max uint32, encoded bool) {
 	max = f.memory.Max
 	encoded = f.memory.IsMaxEncoded
-	return
+	return max, encoded
 }

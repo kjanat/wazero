@@ -450,7 +450,7 @@ func validateListens(listens sliceFlag, stdErr logging.Writer) (rc int, config s
 		}
 		config = config.WithTCPListener(before, port)
 	}
-	return
+	return rc, config
 }
 
 const (

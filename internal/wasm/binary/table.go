@@ -75,5 +75,5 @@ func decodeTable(r *bytes.Reader, enabledFeatures api.CoreFeatures, ret *wasm.Ta
 		}
 		ret.InitExpr = &initExpr
 	}
-	return
+	return err
 }

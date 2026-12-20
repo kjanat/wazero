@@ -13,7 +13,7 @@ func (m *Module) ImportedFunctions() (ret []api.FunctionDefinition) {
 	for i := uint32(0); i < m.ImportFunctionCount; i++ {
 		ret = append(ret, m.FunctionDefinition(i))
 	}
-	return
+	return ret
 }
 
 // ExportedFunctions returns the definitions of each exported function.
@@ -154,7 +154,7 @@ func (f *FunctionDefinition) Import() (moduleName, name string, isImport bool) {
 		importDesc := f.importDesc
 		moduleName, name, isImport = importDesc.Module, importDesc.Name, true
 	}
-	return
+	return moduleName, name, isImport
 }
 
 // ExportNames implements the same method as documented on api.FunctionDefinition.

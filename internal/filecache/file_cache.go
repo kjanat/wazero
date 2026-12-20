@@ -46,7 +46,7 @@ func (fc *fileCache) Add(key Key, content io.Reader) (err error) {
 
 	file, err := os.CreateTemp(dirPath, fileName+".*.tmp")
 	if err != nil {
-		return
+		return err
 	}
 	defer func() {
 		file.Close()
@@ -55,16 +55,16 @@ func (fc *fileCache) Add(key Key, content io.Reader) (err error) {
 		}
 	}()
 	if _, err = io.Copy(file, content); err != nil {
-		return
+		return err
 	}
 	if err = file.Sync(); err != nil {
-		return
+		return err
 	}
 	if err = file.Close(); err != nil {
-		return
+		return err
 	}
 	err = os.Rename(file.Name(), path)
-	return
+	return err
 }
 
 func (fc *fileCache) Delete(key Key) (err error) {
@@ -72,5 +72,5 @@ func (fc *fileCache) Delete(key Key) (err error) {
 	if errors.Is(err, os.ErrNotExist) {
 		err = nil
 	}
-	return
+	return err
 }
