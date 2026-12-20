@@ -7,8 +7,6 @@ import (
 
 	"github.com/kjanat/wazero/api"
 	experimentalapi "github.com/kjanat/wazero/experimental"
-	"github.com/kjanat/wazero/internal/engine/interpreter"
-	"github.com/kjanat/wazero/internal/engine/wazevo"
 	"github.com/kjanat/wazero/internal/expctxkeys"
 	"github.com/kjanat/wazero/internal/platform"
 	internalsock "github.com/kjanat/wazero/internal/sock"
@@ -161,11 +159,7 @@ func NewRuntimeWithConfig(ctx context.Context, rConfig RuntimeConfig) Runtime {
 		}
 	}
 	if configEngine == nil {
-		if configKind == engineKindCompiler {
-			configEngine = wazevo.NewEngine
-		} else {
-			configEngine = interpreter.NewEngine
-		}
+		configEngine = config.engines[configKind]
 	}
 	var engine wasm.Engine
 	var cacheImpl *cache
